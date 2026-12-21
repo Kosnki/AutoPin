@@ -90,14 +90,22 @@ catalog.push(
  [4963,'Lancer Evolution I–III','4G63 Turbo','CD9A / CE9A',72]
 )
 
+// M2-a: нижний ряд в крайних секциях широких колодок расположен выше.
+const rvrRaisedPins=[14,15,16,25,26,62,71,72]
+
 function drawMitsubishi(){
  $('#banks').replaceChildren()
+ const rvr=profile[0]===312467
  const groups=ecu?mitsubishiRows:[...mitsubishiRows].reverse()
- $('.shell').innerHTML=groups.map(group=>{
+ const shell=$('.shell')
+ shell.classList.toggle('rvr-ecu',rvr)
+ shell.innerHTML=groups.map(group=>{
   const label=group[0][0]+'–'+group[1][group[1].length-1]
+  const latch=rvr?'<span class="ecu-latch" role="img" aria-label="'+(ecu?'Ответная часть защёлки сверху':'Защёлка сверху')+'"></span>':''
   const rows=group.map(row=>'<div class="row">'+(ecu?row:[...row].reverse()).map(terminal).join('')+'</div>')
-  return '<div class="ecu-connector" style="--columns:'+group[0].length+'"><small>'+label+'</small>'+rows.join('')+'</div>'
+  return '<div class="ecu-connector" style="--columns:'+group[0].length+'">'+latch+'<small>'+label+'</small>'+rows.join('')+'</div>'
  }).join('')
+ if(rvr)for(const pin of rvrRaisedPins)shell.querySelector('#p'+pin).dataset.raised='1'
 }
 
 function loadMitsubishi(id){
@@ -124,6 +132,7 @@ function mitsubishiHelp(){
  addEl(list,'p','Коса — вид на гнёзда. ЭБУ — вид на штыри. Рисунок EvoScan со стороны проводов совпадает по нумерации с видом на штыри. Серый контакт — назначение не указано. Золотая рамка связывает выводы ЭБУ на общей цепи.')
  if(profile[0]===4963)addEl(list,'p','На CE9A вывод 41 заканчивается на свободной клемме B-66/8. Вывод 71 на МКПП идёт на массу, на АКПП — в цепь сигнала START. Цвет вывода 40 взят с заводской схемы. Остальные цвета — по EvoScan.')
  else addEl(list,'p','Назначения выводов из таблицы RVR для 4G63 с 1992 г. сверены с моторными схемами, проверками 4G63 T/C и каталогом MD312467. Для отдельных цепей известна функция вывода ЭБУ, а номер клеммы на другом конце требует сверки с жгутом.')
+ if(profile[0]===312467)addEl(list,'p','Защёлки сверху в обоих ракурсах. Ступеньки нижнего ряда показаны по фото и чертежу M2-a. Размеры условные.')
  for(const [label,url] of data.sources){
   const a=addEl(list,'a',label)
   a.href=url
