@@ -130,7 +130,9 @@ const gazNextPower=gazNextBlock('ГАЗель NEXT — силовой блок',
  ]
  for(const [i,x] of [.57,2.25,4.7,6.38].entries()){
   const n=i+1,key='F'+n,feed='Вход '+n,output='Выход '+n
-  contacts[feed]=['+12 В','Шпилька общей шины питания от АКБ перед '+key+'. Верхний ряд соединён шиной.']
+  const feedLabel=n===4?'Здесь подключён кабель +АКБ по схеме F41. Все четыре верхние шпильки соединены шиной.':
+   'Шпилька общей шины питания от АКБ перед '+key+'. Верхний ряд соединён шиной.'
+  contacts[feed]=['+12 В',feedLabel]
   contacts[output]=[gazNextPower.groups.Защита[key][0]+' А',key+' · '+leads[i]]
   boxes[feed]=[x,1.04,1.05,1.03]
   boxes[key]=[x+.29,2.04,.47,.9]
