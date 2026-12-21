@@ -41,6 +41,7 @@ function connector(item,section){
  return null
 }
 function diagramFor(item,section){
+ if(item.gazRear?.section===section)return item.gazRear
  if(item.terminalDiagram?.section===section)return item.terminalDiagram
  const back=backs.get(item)
  const plug=back?.plugs.find(o=>o.label===section&&o.label.startsWith('Выводы')===false)
@@ -114,8 +115,8 @@ function diagramView(grid,cells,scheme,selection){
   const msg=(mode.mirror?'Зеркально · ':'')+(scheme.key&&mode.mirror?'AX3406 · ключи справа':scheme.center&&!scheme.logical?(mode.mirror?'№1 справа':'№1 слева')+' · ключ в центре':scheme.note)
   $('#info').textContent=scheme.individual?msg:msg+(!scheme.catch?(latch?' · жёлтым отмечена твоя защёлка':' · защёлка не подтверждена'):' · бирюзовым показан фиксатор')
  }else{
-  if(physical.get(page).h>physical.get(page).w)action(mode.portrait?'Повернуть ↶':'Вертикально ↷',()=>mode.portrait=!mode.portrait)
-  $('#info').textContent=(scheme.note||'Вид со стороны предохранителей')+' · сверяй исполнение с крышкой'
+  if(!scheme.rearContacts&&physical.get(page).h>physical.get(page).w)action(mode.portrait?'Повернуть ↶':'Вертикально ↷',()=>mode.portrait=!mode.portrait)
+  $('#info').textContent=scheme.rearContacts?scheme.note:(scheme.note||'Вид со стороны предохранителей')+' · сверяй исполнение с крышкой'
  }
 
  const unknown=[]
@@ -128,8 +129,8 @@ function diagramView(grid,cells,scheme,selection){
   place(button,rect)
 
 
-  button.className=scheme.studs?'stud6':plug?'pin6':/^[KR]/.test(k)?'relay6':'fuse6'
-  if(!plug&&/^F/.test(k))button.firstChild.textContent=k.slice(1)
+  button.className=scheme.rearContacts?'rear-holder6':scheme.studs?'stud6':plug?'pin6':/^[KR]/.test(k)?'relay6':'fuse6'
+  if(!plug&&!scheme.rearContacts&&/^F/.test(k))button.firstChild.textContent=k.slice(1)
   if(scheme.individual)button.classList.add('lamp6')
   button.title=data[k][1]
   if(plug&&page.kind==='Лампы')button.classList.add('lamp6')

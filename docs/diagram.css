@@ -33,3 +33,10 @@
 #cells.physical6 .stud6[aria-pressed=true]{background:var(--mint);color:#092820}
 .vacant6.bus6{background:#72572f;color:#fff4dc}
 .vacant6.link6{background:#374655;color:#dfe9f3}
+#cells.physical6 .rear-holder6{background:#263b48;color:#e2f2f6}
+.gaz-rear-pins{display:grid;grid-template-columns:max-content 1fr;gap:.45em .65em;margin:.75em 0;align-items:start}
+.gaz-rear-pins dt{padding:.3em .4em;border:1px solid #536b79;border-radius:.3em;background:#1f3540;color:#d4ede9;font-weight:600;white-space:nowrap}
+.gaz-rear-pins dd{margin:0;padding:.3em 0;min-width:0}
+.gaz-rear-note{color:var(--gold);font-size:.9em}
+.gaz-rear-jump{margin-top:.65em}
+#detail :is(.gaz-rear-pins,.gaz-rear-note)~a{color:var(--mint);font-size:.86em;display:inline-block;margin:0 .7em .25em 0}
