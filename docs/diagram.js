@@ -67,13 +67,15 @@ function diagramFor(item,section){
  }))
  return {...c,boxes,w,h:rows.length,plug:true}
 }
-function diagramView(grid,cells,scheme,selection){
+function diagramView(grid,cells,scheme,selection,choose,terminal){
  const {w,h,boxes,plug}=scheme
  const controls=addEl(grid,'div','');controls.id='tools6'
  const stage=addEl(grid,'div','');stage.id='stage6'
- grid.insertBefore(controls,cells);grid.insertBefore(stage,cells)
+ if(scheme.rearContacts)grid.querySelector('#sections').appendChild(controls)
+ else grid.insertBefore(controls,cells)
+ grid.insertBefore(stage,cells)
  const mode=viewState
- const redraw=()=>drawBook(part,selection())
+ const redraw=()=>drawBook(part,selection(),terminal?.())
  const action=(label,fn)=>addEl(controls,'button',label,()=>{fn();redraw()})
  action(mode.list?'Схема':'Список',()=>{mode.list=!mode.list;mode.large=false})
  if(mode.list){
@@ -85,6 +87,7 @@ function diagramView(grid,cells,scheme,selection){
   if(active)cells.scrollTop=active.parentElement.offsetTop-cells.clientHeight/3
   return
  }
+ if(scheme.rearContacts)action(mode.large?'Уменьшить':'Увеличить',()=>{mode.large=!mode.large})
  const holder=addEl(stage,'div','');holder.className='holder6'
  const shell=addEl(holder,'div','');shell.className='shell6 '+(plug?'socket6':'box6')
  shell.appendChild(cells);cells.className='physical6'
@@ -120,16 +123,20 @@ function diagramView(grid,cells,scheme,selection){
  }
 
  const unknown=[]
- for(const button of cells.children){
+ for(const button of [...cells.children]){
   const k=button.dataset.key
   const rect=boxes[k]||boxes[k.replace('*','')]
   if(!rect||k.endsWith('*')&&data[k.slice(0,-1)]){
    button.hidden=true;unknown.push(k);continue
   }
+  if(scheme.rearContacts){
+   const group=gazRearHolder(page,k,rect,selection(),terminal(),choose)
+   button.replaceWith(group)
+   place(group,rect)
+   continue
+  }
   place(button,rect)
-
-
-  button.className=scheme.rearContacts?'rear-holder6':scheme.studs?'stud6':plug?'pin6':/^[KR]/.test(k)?'relay6':'fuse6'
+  button.className=scheme.studs?'stud6':plug?'pin6':/^[KR]/.test(k)?'relay6':'fuse6'
   if(!plug&&!scheme.rearContacts&&/^F/.test(k))button.firstChild.textContent=k.slice(1)
   if(scheme.individual)button.classList.add('lamp6')
   button.title=data[k][1]
@@ -151,8 +158,8 @@ function diagramView(grid,cells,scheme,selection){
   const pad=plug?24:9
   const ratio=plug?1.45:1
   const unit=Math.min((X-pad*2)/w/ratio,(Y-pad*2)/h,plug?72:62)
-  const ux=mode.large?Math.max(unit*ratio*1.3,46):Math.min((X-pad*2)/w,Math.max(unit*ratio*2,plug?42:40))
-  const uy=mode.large?Math.max(unit*1.3,39):Math.min((Y-pad*2)/h,plug?73:unit*1.45)
+  const ux=mode.large?Math.max(unit*ratio*1.3,scheme.rearContacts?68:46):Math.min((X-pad*2)/w,Math.max(unit*ratio*2,plug?42:40))
+  const uy=mode.large?Math.max(unit*1.3,scheme.rearContacts?60:39):Math.min((Y-pad*2)/h,plug?73:unit*1.45)
   holder.style.width=w*ux+2*pad+'px';holder.style.height=h*uy+2*pad+'px'
   shell.style.inset=pad+'px'
   shell.style.fontSize=Math.min(plug?22:16,ux*.36,uy*.65)+'px'
@@ -161,6 +168,7 @@ function diagramView(grid,cells,scheme,selection){
    if(b)el.style.fontSize=Math.max(6,Math.min(plug?21:15,uy*b[3]*.63,(ux*b[2]-4)/((id.length+(plug&&!scheme.logical?1:0)-(!plug&&id.startsWith('F')&&el.dataset.key?1:0))*.65)))+'px'
   }
   if(mode.large)shell.classList.add('expanded6')
+  if(scheme.rearContacts)cells.style.setProperty('--gaz-pin-size',Math.max(7,Math.min(16,ux*.29,uy*.44))+'px')
   const target=cells.querySelector('button[aria-pressed=true]:not([hidden])')
   if(target){
    const a=target.getBoundingClientRect(),b=stage.getBoundingClientRect()
