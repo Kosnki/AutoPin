@@ -1,0 +1,24 @@
+aside strong.long9{font-size:1em;line-height:1.04}
+.plug.panel9 div button{width:7.4vh;height:7.4vh;border-radius:50%}.plug.panel9{padding:.8vw}
+#cells.adapter9{display:block;position:relative;flex:1;background:radial-gradient(#253441 .8px,transparent 1px) 0 0/15px 15px}
+.adapter9 svg{position:absolute;inset:0;width:100%;height:100%;fill:none}
+.adapter9 path{vector-effect:non-scaling-stroke;stroke-width:3;stroke-linejoin:round;stroke:currentColor}
+.adapter9 path.gap9{stroke:#0e151d;stroke-width:9}
+.adapter9 [data-line="1b"]{color:#ffdf32}
+.adapter9 [data-line="1a"]{color:#36d66a}
+.adapter9 [data-line="15"]{color:#ff4949}
+.adapter9 path[data-pin="1"]{color:white}
+.adapter9 path[data-pin="3"]{color:#939da6}
+.adapter9 [data-line].active9{stroke-width:5}
+.adapter9 .joint9.active9{box-shadow:0 0 0 2px #101922,0 0 0 3px currentColor}
+.joint9{position:absolute;transform:translate(-50%,-50%);background:currentColor;width:.75em;height:.75em;border-radius:50%}
+.housing9{position:absolute;display:flex;flex-direction:column;background:linear-gradient(130deg,#364a5a,#192531);box-shadow:0 0 0 3px #0e151d,0 0 0 6px #627485,inset 0 0 0 1px #526576;width:17%;border-radius:.5em}
+.housing9.left9{left:10%;top:6%;height:88%}
+.housing9.right9{right:10%;top:12.5%;height:75%;width:14%;border-radius:1em}
+.housing9:before{content:'';position:absolute;box-sizing:border-box;top:31%;height:38%;width:31%;border:2px solid var(--mint);background:repeating-linear-gradient(#254e50 0 18%,#78cabb 18% 24%);border-radius:.35em}
+.left9:before{right:calc(100% + 3px)}
+.right9:before{left:calc(100% + 3px);top:28%;height:44%}
+#cells.adapter9 button{flex:1;min-height:0;margin:2px 6%;padding:0;border-radius:.32em;background:#102229;box-shadow:inset 0 2px 5px #0009;border:1px solid #547074;color:#b9e8e1}
+#cells.adapter9 .right9 button{margin:3px 9%;border-radius:.6em}
+#cells.adapter9 button.linked9{border-color:var(--gold);color:var(--gold);background:#352c21}
+#cells.adapter9 button[aria-pressed=true]{color:#102422;background:var(--mint);border-color:var(--mint)}

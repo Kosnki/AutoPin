@@ -1,0 +1,189 @@
+let page=null,category=0,part=''
+const shelf=[null,families,misc,null,instrumentPanels]
+const titles=['Косы ЭБУ','Монтажные блоки','Прочее','Избранное','Приборные панели']
+function addEl(parent,tag,value,click){
+ const e=document.createElement(tag);e.textContent=value
+ if(click)e.onclick=click
+ parent.appendChild(e);return e
+}
+function models(tab=category,make=ecuMake(profile)){
+ saveList()
+ const makes=$('#makes')
+ makes.textContent=''
+ panel.hidden=false;panel.classList.add('picker')
+ search.blur();search.value='';search.hidden=true
+ $('#heading').textContent='Выбор схемы'
+ const tabs=$('#tabs');tabs.textContent=''
+ // Номера разделов сохраняются в избранном и в последней открытой схеме.
+ for(const i of [0,1,instrumentCategory,2,3])addEl(tabs,'button',titles[i],()=>models(i)).setAttribute('aria-pressed',i===tab)
+ if(!tab){
+  ecuModels(make)
+  for(const name of ['ВАЗ','BMW','Mitsubishi'])addEl(makes,'button',name,()=>models(0,name)).setAttribute('aria-pressed',name===make)
+
+  return restoreList('models0'+make)
+ }
+ if(tab===3){
+  showFavorites()
+  return restoreList('favorites')
+ }
+ list.textContent=''
+ const items=shelf[tab].map((item,i)=>[item,i])
+ if(tab===instrumentCategory)items.sort(([a],[b])=>a.name.localeCompare(b.name,'ru',{numeric:true}))
+ items.forEach(([item,i])=>{
+ const b=addEl(list,'button','',()=>openBook(tab,i))
+ b.dataset.profile=i
+ if(item===page)b.className='selected'
+ addEl(b,'b',item.name)
+ addEl(b,'span',item.version)
+ addEl(b,'br','')
+ addEl(b,'small',item.kind||(samaraPins.has(item)?'↻ Оборот · '+Object.keys(samaraPins.get(item)).length+' позиций · цвета проводов':backs.has(item)?'↻ Оборот · связи с выводами':Object.keys(item.groups).length>1?'Защита и часть выводов колодок':'Без выводов колодок'))
+ favoriteRow(b,bookFavoriteKey(tab,item))
+ })
+ if(tab===2)list.prepend(list.children[misc.indexOf(adapter9)])
+ if(tab===1)list.insertBefore(list.children[specIndex],list.children[4])
+ sortFavoriteRows(list)
+ restoreList('models'+tab)
+}
+function leaveBook(){
+ reverseState=null;page=null;category=0
+ document.body.classList.remove('reading')
+ $('#book').hidden=true
+ $('.primary').textContent='Разъёмы　⌄'
+ $('#reset').onclick=clearAll
+}
+function restoreBook(){
+ let last
+ try{last=JSON.parse(localStorage.getItem('guide'))}catch(e){}
+ if(last&&shelf[last[0]]&&shelf[last[0]][last[1]])openBook(...last)
+}
+function openBook(tab,i,groupName,selected){
+ if(page!==shelf[tab][i])resetResults()
+ closeMenu()
+ viewState.portrait=viewState.mirror=viewState.large=viewState.list=false;category=tab;page=shelf[tab][i]
+ document.body.classList.add('reading')
+ $('#book').hidden=false
+ $('#model').textContent=page.name+'　⌄'
+ $('#controller').textContent=page.version
+ $('.primary').textContent='Поиск　⌄'
+ $('#reset').hidden=false
+ $('#reset').onclick=()=>{Object.assign(viewState,{list:false,mirror:false,large:false,portrait:false});drawBook(page.groups.Защита?'Защита':part,null)}
+ drawBook(groupName,selected)
+}
+function drawBook(name,selected){
+ reverseState=null
+ $('#reset').hidden=false
+ $('#reset').onclick=()=>{Object.assign(viewState,{list:false,mirror:false,large:false,portrait:false});drawBook(page.groups.Защита?'Защита':part,null)}
+ if(name!==part)viewState.list=viewState.large=false
+ const keys=Object.keys(page.groups).sort((a,b)=>a==='Защита'?-1:b==='Защита'?1:a.localeCompare(b,'ru',{numeric:true}))
+ part=keys.includes(name)?name:keys[0]
+ try{localStorage.setItem('guide',JSON.stringify([category,shelf[category].indexOf(page),part]))}catch(e){}
+ const grid=$('#grid'),detail=$('#detail')
+ grid.textContent=detail.textContent=''
+ detail.classList.toggle('instrument-detail',category===instrumentCategory)
+ const head=addEl(grid,'div','')
+ head.id='sections'
+ if(keys.length===1)addEl(head,'b',page.kind||'Предохранители и реле')
+ else keys.forEach(v=>addEl(head,'button',v,()=>drawBook(v)).setAttribute('aria-pressed',v===part))
+ const cells=addEl(grid,'div','');cells.id='cells'
+ if(category===2&&page!==adapter9){
+  diagramView.observer?.disconnect()
+  return pair11(grid,head,cells,detail,selected)
+ }
+ const data=page.groups[part],protection=part==='Защита'
+ const ids=Object.keys(data)
+ cells.className=ids.length<=6?'few':ids.length<=13?'some':''
+ const kind=protection?'Предохранители и реле':page.kind||'Выводы колодки'
+ let picked
+ function choose(id){
+  picked=id
+  const [code,label]=data[id]
+  detail.textContent=''
+  if(!pinDetails8(detail,part+'/'+id)){
+   addEl(detail,'small',part+'  /  '+kind)
+   addEl(detail,'strong',id+(code?'  ·  '+code+(protection?' А':''):''))
+   addEl(detail,'div',label)
+  }
+  if(!page.kind&&!protection){
+   const fuse=page.groups.Защита[code||label.split(/[ /]/)[0]]
+   if(fuse)addEl(detail,'p',fuse[1])
+  }
+  for(const entry of cells.querySelectorAll("button[data-key]"))entry.setAttribute('aria-pressed',entry.dataset.key===id)
+  if(category===instrumentCategory)showInstrumentLink(detail,page,part,id)
+  trace7(id);if(protection)partNote8(detail,id);if(page===adapter9)highlight9(id);else lampView7(detail,id,choose)
+  detail.scrollTop=0
+ }
+ ids.forEach(id=>{
+  const b=addEl(cells,'button','',()=>choose(id));b.dataset.key=id
+  const code=data[id][0]
+  addEl(b,'b',id)
+  if(code)addEl(b,'small',code+(protection?' А':''))
+  if(page.harnessLinks?.[part+'/'+id])addEl(b,'small','ЭБУ')
+  if(protection)b.style.setProperty('--amp',({'5':'#d7ad84','7,5':'#db9565','10':'#ff797b','15':'#7abaff','20':'#ffda79','30':'#7ce4ae'})[code]||'#b8c5d2')
+ })
+ $('#badge').textContent=page.kind||'Блок'
+ $('#info').textContent=({'Приборная панель':'Номера выводов по источнику. Расположение гнёзд показано условно.',Лампы:'Номера ламп на электросхеме. Нумерация пинов колодки не установлена.',Порядок:'Позиции по описанию, сверху вниз. Сверь ориентацию платы.',Провода:'Обозначения проводов и цепей. Расшифровка цветов в ⓘ.',Функции:'Обзор функций. Распиновка для этих кузовов не подтверждена.',Контакты:'Сверяй номера по маркировке корпуса. Сетка не передаёт форму разъёма.'})[page.kind]||(protection?'Основные цепи. Сверь исполнение и номинал с крышкой блока.':'Показаны известные выводы по маркировке, без привязки к расположению.')
+ if(selected!==null)choose(ids.includes(selected)?selected:ids[0])
+ else addEl(detail,'div','Выбери контакт или элемент')
+ flipSetup7(head,()=>picked)
+ const active=cells.querySelector('[aria-pressed=true]')
+ if(selected)cells.scrollTop=active.offsetTop-cells.clientHeight/3
+ if(page===adapter9){
+   head.innerHTML='<b>Жгут ИКЗ</b><b>Модуль зажигания</b>'
+   head.style.justifyContent='space-between'
+   adapterView9(cells);if(picked)highlight9(picked);return
+ }
+ if(category===instrumentCategory){
+  diagramView.observer?.disconnect()
+  showInstrumentConnector(cells,page,part)
+  return
+ }
+ const scheme=diagramFor(page,part)
+ if(diagramView.observer)diagramView.observer.disconnect()
+
+ if(scheme){
+  if(selected&&(!scheme.boxes[selected.replace('*','')]||selected.endsWith('*')&&data[selected.slice(0,-1)]))viewState.list=true
+  diagramView(grid,cells,scheme,()=>picked)
+ }
+ const currentTab=head.querySelector('[aria-pressed=true]')
+ if(currentTab)head.scrollLeft=currentTab.offsetLeft-head.clientWidth/3
+}
+function bookMenu(){
+ panel.hidden=false;search.hidden=false;search.value=queryText
+ $('#heading').textContent='Поиск'
+ search.placeholder='Номер, секция или цепь'
+ bookResults()
+}
+function bookResults(){
+ list.textContent=''
+ const norm=t=>t.toLowerCase().replace(/ё/g,'е').replace(/^ф(?=\d)/,'f').replace(/^к(?=\d)/,'k')
+ const q=norm(search.value.trim())
+ for(const [name,data] of Object.entries(page.groups))for(const [id,[code,label]] of Object.entries(data)){
+ const extra=samaraPins.get(page)?.[name+'/'+id]
+ const addr=q.match(/^[шхx]\s*(\d+)\s*[/.-]\s*(\d+)$/)
+ if(extra&&addr){
+  if(name.slice(1)!==addr[1]||id!==addr[2])continue
+ }else if(![name,id,code,label,extra?.color||'',extra?.harness||'',extra?.note||'',extra?'ш'+name.slice(1):'',extra?'х'+name.slice(1):'',extra?'x'+name.slice(1):''].some(x=>norm(x).includes(q)))continue
+ const b=addEl(list,'button','',()=>{closeMenu();drawBook(name,id)})
+ addEl(b,'b',name+' / '+id);addEl(b,'span',(code?code+(name==='Защита'?' А':'')+' · ':'')+label)
+ favoriteRow(b,bookFavoriteKey(category,page,name,id))
+ }
+ if(!list.children.length)list.textContent='Совпадений в этой схеме нет'
+ sortFavoriteRows(list)
+ restoreList('results:'+queryText)
+}
+function bookHelp(){
+ panel.hidden=false;search.hidden=true
+ $('#heading').textContent='О схеме'
+ list.textContent=''
+ addEl(list,'b',page.name+' · '+page.version)
+ addEl(list,'p',$('#info').textContent)
+ addEl(list,'p','Цвета проводов по схеме могут отличаться. Ч — чёрный, Б — белый, Г — голубой, З — зелёный, Ж — жёлтый, О — оранжевый, П — красный, К — коричневый, Р — розовый, С — серый, Ф — фиолетовый. Вторая буква обозначает полосу.')
+ addEl(list,'p','Увеличение открывает прокрутку. Цифры без буквы на блоке обозначают предохранители F. Серые заштрихованные места не описаны в этом исполнении. В списке доступны и позиции без точной привязки. Зеркальный вид — ответная часть. Для личной метки нажимай «Моя защёлка» до нужной стороны или снятия метки.')
+ if(backs.get(page)?.figure===16)addEl(list,'p','Назначение пар клемм дано по альбому 2190, лист 15. Для 1118 и 2170 это сопоставление по совпадающей нумерации на чертежах. Проверяй исполнение и цепь. Релейная часть дана списком групп, без геометрии.')
+ if(backs.has(page))addEl(list,'p','Оборот показывает выводы блока. Нажми на название колодки для увеличения. Бирюзовый — выбранный пин, золотой — связанные выводы. Цепи через реле не обязательно прозваниваются напрямую. Показаны известные ответвления без общих шин. Сверяй индекс блока.')
+ if(category===1)addEl(list,'p','F — предохранитель, K — реле. Номер Ш или X указывает колодку. Перечислены связанные цепи, внутри блока возможны реле и перемычки. Пропущенные контакты могут быть подключены.')
+ help8()
+ addEl(list,'b','Источники')
+ for(const url of [page.url,...page.refs])addEl(list,'p',url).className='source'
+ list.scrollTop=0
+}

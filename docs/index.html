@@ -1,0 +1,171 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141e28">
+<meta name="description" content="Схемы и распиновки разъёмов, приборных панелей и монтажных блоков.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="АвтоПин">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>АвтоПин</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;color:#eaf1f6;background:#0e151d;font:clamp(12px,1.8vw,22px) Arial,sans-serif;--mint:#63edcc;--gold:#ffbf65;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header,footer,.bar,.row,aside,main,.shell,.plug,.group{display:flex;align-items:center}
+header,footer{padding:0 2.6vw;background:#141e28;gap:1.3vw;height:15vh;border-bottom:1px solid #2c3946}
+header strong{font-size:1.32em;letter-spacing:-.04em}
+svg{width:2em;stroke:var(--mint);stroke-width:2;fill:none}
+small,.sub{color:#a1b3c2;font-size:.84em}
+button,input{color:inherit;background:#202e3b;border:1px solid #374957;border-radius:.6em;font:inherit;cursor:pointer;padding:.62em .9em;white-space:nowrap}
+button:active{filter:brightness(1.5)}
+.push{margin-left:auto}
+.primary{background:var(--mint);color:#08241f;font-weight:bold;border-color:transparent}
+main{flex:1;min-height:0;background:radial-gradient(#253441 .8px,transparent 1px) 0 0/16px 16px;position:relative;padding:0 2.6vw}
+section{width:100%;transition:width .28s;position:relative}
+.split section{width:68%}
+.bar{margin-bottom:3vh;gap:.6em}
+.bar b{font-size:1.1em}
+.bar button{font-size:.88em;padding:.54em .72em}
+.viewport{overflow:auto;scrollbar-width:thin}
+.shell,.plug{border:2px solid #607282;border-radius:2.5vw;background:linear-gradient(#354553,#1c2834);padding:1.2vw;box-shadow:inset 0 0 0 .45vw #0c131b,inset 0 0 0 .57vw #445462}
+.shell{height:clamp(112px,39vh,22vw);gap:1vw}
+.group{height:100%;flex-direction:column;flex:19;gap:.35vw}
+.group:first-child{flex:3;border-right:2px solid #647482;padding-right:1vw}
+.row{flex:1;width:100%;gap:.3vw}
+.row:nth-child(3):not(:last-child){margin-top:.55vw}
+.row button,.plug button{padding:0;flex:1;height:100%;border-radius:.38vw;min-width:0;background:#0f2027;color:#9cf4df;border:1px solid #41756f;font:bold 1.65vw monospace;box-shadow:inset 0 2px 3px #03080c}
+.split .row button{font-size:1.2vw}
+.row button:only-child{max-width:49%;margin:auto}
+button.off{background:#17212b;border-color:#374655;color:#8495a5}
+button.on{color:#241706;background:var(--gold);border-color:#ffe1ad;box-shadow:0 0 9px #ffae4566}
+button.related{border:2px solid var(--gold);color:var(--gold)}
+.zoom .shell{width: max(150%,1000px);height:44vh}
+.zoom .row button{font-size:max(15px,1.9vw)}
+aside{position:absolute;right:2.6vw;width:28vw;flex-direction:column;text-align:center;gap:2vh;max-height:67vh;overflow:auto}
+aside:empty{display:none}
+aside strong{color:var(--mint);font-size:1.22em}
+.plug{flex-direction:column;padding:1.4vw;gap:.45vw;max-width:100%;flex-shrink:0}
+.plug div{display:flex;justify-content:center;gap:.45vw}
+.plug button,.plug span{width:min(5.1vw,10vh);height:min(5.1vw,10vh);flex:none;font-size:1em}
+.dense button,.dense span{width:min(3.9vw,6.3vh);height:min(3.9vw,6.3vh);font-size:.82em}
+.wide button{width:2.55vw;height:8vh;font-size:.8em}
+footer{height:17vh;border-top:1px solid #33404e}
+#badge{font:bold 1.25em monospace;color:var(--gold);white-space:nowrap}
+#info{line-height:1.35;overflow:auto;max-height:16vh}
+#info b{font-size:1.08em}
+#panel{position:fixed;inset:0;background:#030911ae;z-index:5}
+article{width:min(62vw,650px);margin-left:auto;background:#141e28;height:100%;padding:2vw;display:flex;flex-direction:column}
+input{width:100%;user-select:text;min-width:0}
+#list{overflow:auto;line-height:1.48}
+#list button{display:block;width:100%;text-align:left;margin-bottom:.45em;white-space:normal}
+.favorite-row{position:relative}
+.favorite-row > :first-child{padding-right:3em}
+#list .favorite-row > .favorite-toggle,#cells .favorite-row > .favorite-toggle{
+ position:absolute;right:.3em;top:.25em;width:2em;height:2em;min-height:0;
+ margin:0;padding:0;text-align:center;border:0;background:transparent;
+ box-shadow:none;color:#b4c5d2;font-size:clamp(16px,1.35vw,19px);line-height:1;
+}
+#list .favorite-row > .favorite-toggle[aria-pressed=true],
+#cells .favorite-row > .favorite-toggle[aria-pressed=true]{color:var(--gold);background:transparent}
+#cells.favorite-list{grid-template-columns:minmax(0,1fr)}
+#cells.favorite-list .favorite-row > :first-child{
+ width:100%;min-height:2.5em;padding:.35em 3em .35em .75em;text-align:left;font-size:1em
+}
+#cells.favorite-list small{display:inline;margin-left:.75em}
+#list b{color:var(--mint);margin-right:.8em}
+[hidden]{display:none!important}
+@media(max-height:340px){header button,footer button{padding:.4em .65em}.bar{margin-bottom:1vh}}
+.dense{gap:.23vw;padding:1vw}.dense button,.dense span{height:5.6vh}.wide button{width:2.05vw;font-size:.73em}.plug div:only-child button{min-height:8vh}.split .row button{font-size:1.32vw}.zoom .row button{font-size:max(15px,1.9vw)}aside>button{padding:.32em .7em}
+nav{display:flex;border-radius:.65em;background:#1a2935;padding:3px;border:1px solid #40505e}
+.bar nav button{border:0;font-weight:bold;background:transparent;color:#aabed0;font-size:1em}
+nav button[aria-pressed=true]{background:var(--mint);color:#08241f}
+.module .shell{background:linear-gradient(#697984,#36424d);border-color:#9caeb9}
+.plug{position:relative}
+.plug.top{margin-top:4.7vh}
+.plug.bottom{margin-bottom:4.7vh}
+.plug i{position:absolute;left:50%;width:48%;max-width:8vw;height:4.5vh;border:2px solid var(--mint);background:repeating-linear-gradient(90deg,#294b50 0,#294b50 23%,#6dbcae 24%,#6dbcae 28%);box-shadow:inset 0 3px #16242c,inset 0 5px #76e3cd;border-radius:4px 4px 0 0;transform:translateX(-50%);bottom:100%;pointer-events:none}
+.bottom i{top:100%;transform:translateX(-50%) rotate(180deg)}
+.plug.keyed i{width:18%;height:2.6vh;box-shadow:none;background:#294b50}
+.plug.keyed{margin-top:2.8vh}
+.plug.keyed:after{content:'';position:absolute;top:100%;height:1vh;width:42%;border:1px solid #96b6c4;background:#344852}
+.plug.ears:after{top:40%;height:20%;width:calc(100% + 1.8vw);background:transparent;border:0;border-left:.9vw solid #96b6c4;border-right:.9vw solid #96b6c4;pointer-events:none}
+.plug.feet:after{width:70%;border:none;background:linear-gradient(90deg,#96b6c4 20%,transparent 20%,transparent 80%,#96b6c4 80%)}
+.plug.round{border-radius:50%;padding:1.55vw}
+.plug.round button,.plug.oxygen button{border-radius:50%}
+.plug.round span{display:none}
+aside .guide{color:var(--mint)}
+@media(max-width:700px){.bar nav button{font-size:.92em}.bar{gap:.35em}}
+
+#model{color:var(--mint);font-weight:bold;font-size:1.04em}
+#controller{max-width:23vw}
+#list .selected{border-color:var(--mint)}
+#list .selected b:before{content:'✓ '}
+#panel.picker article{margin-left:0;width:min(78vw,720px)}
+#heading{font-weight:bold;max-width:42%;font-size:.92em}#heading:empty{display:none}.picker #heading{max-width:none}
+.plug.right{margin-right:2vw}
+.plug.right i{left:100%;top:30%;height:40%;width:2.1vw;transform:none;border-radius:0 4px 4px 0;background:repeating-linear-gradient(0deg,#294b50 0,#294b50 22%,#6dbcae 23%,#6dbcae 28%)}
+.branch{height:8vh;min-height:8vh;display:flex;align-items:center}
+.branch button{padding:.32em .7em}
+aside{gap:1.35vh}
+.plug button{transition:none;transform:none;box-sizing:border-box}
+.simple .group:first-child{border:0;padding:0}
+.simple .row{justify-content:center}
+.simple .row button{max-width:5.3%}
+.short .row button{max-width:14%;font-size:2.7vw}
+.short .shell{height:23vh}
+.short .bar button:last-child{display:none}
+.short section{max-width:72vw;margin:auto}
+.short.split section{margin:0}
+.simple .row:nth-child(3){margin:0}
+@media(max-width:680px){header svg{display:none}#controller{font-size:.77em}}
+.plug.lowerkey{margin-bottom:2vh}.plug.lowerkey i{top:100%;height:2vh;width:18%;box-shadow:none;background:#294b50}nav[hidden]{display:none}
+#banks:empty{display:none}
+#banks{display:flex;gap:.45em}
+#banks .active{color:#05261f;background:var(--mint);font-weight:bold}
+.multi .row button{max-width:none;font-size:1.55vw}
+.multi.split .row button{font-size:1.27vw}
+.multi .shell{height:44vh}
+.multi .row:nth-child(3){margin:0}
+.multi .zoom .row button{font-size:16px}
+.fifty .viewport{padding:0 3vw;position:relative}
+.fifty .shell{position:relative;border-radius:1vw 2.4vw 2.4vw 1vw}
+.fifty .shell:before,.fifty .shell:after{content:'';position:absolute;box-sizing:border-box}
+.fifty .shell:before{left:-2.7vw;width:2.7vw;height:99%;border:2px solid #879eb1;background:repeating-linear-gradient(#354553 0,#354553 6px,#17222d 6px,#17222d 9px);border-radius:4px}
+.fifty .shell:after{right:-2.8vw;width:2.8vw;height:39%;background:linear-gradient(#294b50 42%,#63edcc 42%,#63edcc 58%,#294b50 58%);border:2px solid var(--mint);border-radius:0 5px 5px 0}
+.fifty.module .shell{border-radius:2.4vw 1vw 1vw 2.4vw}
+.fifty.module .shell:before{left:auto;right:-2.7vw}
+.fifty.module .shell:after{right:auto;left:-2.8vw;transform:rotate(180deg)}
+.fifty .row button{max-width:none}
+.fifty .row:not(:last-child){padding:0 2.65%}
+.fifty .row:nth-child(3){margin:0}
+.fifty .row button{border-radius:.5vw}
+.fifty .plug.round span{display:none}
+#model{max-width:45vw;overflow:hidden;text-overflow:ellipsis}
+#list button small{display:inline-block}
+@media(max-height:350px){.multi .shell{height:42vh}}
+footer{position:relative}#credit{position:absolute;right:2.6vw;bottom:.6vh;color:#91acb8;font-size:2.65vh;pointer-events:none}footer #reset{margin-bottom:3vh}footer #info{margin-right:12vh}
+.mitsubishi section{transition:none}
+.mitsubishi .shell{gap:1%;height:30vh;padding:1.6%;flex-direction:row}
+.mitsubishi .ecu-connector{flex:var(--columns);min-width:0;padding:.6%;border:1px solid #879eb1;border-radius:.65vw}
+.mitsubishi .ecu-connector small{display:block;text-align:center;margin-bottom:1vh;color:#d0dde6}
+.mitsubishi .row{gap:.15vw;margin:.25vh 0}
+.mitsubishi .row button{max-width:none;min-width:0;padding:0;font-size:clamp(9px,1.35vw,19px);height:6vh}
+.mitsubishi .zoom .shell{width:max(145%,810px)}
+.mitsubishi .zoom .row button{font-size:15px}
+.mitsubishi .plug{--pin-gap:clamp(1px,.28vw,5px)}
+.mitsubishi aside .plug > div{width:100%;min-width:0;gap:var(--pin-gap)}
+.mitsubishi .plug > div > :is(button,span){flex-shrink:1;min-width:0}
+.mitsubishi .plug.wide{width:100%;padding-inline:clamp(6px,1.1vw,18px)}
+.mitsubishi .plug.wide > div > :is(button,span){
+ flex:0 1 calc((100% - (var(--pin-columns) - 1) * var(--pin-gap)) / var(--pin-columns));
+ min-width:0;
+}
+.mitsubishi .plug.wide button{font-size:clamp(8px,1.07vw,16px)}
+</style><link rel="stylesheet" href="upgrade9.css"><link rel="stylesheet" href="samara8.css"><link rel="stylesheet" href="book.css"><link rel="stylesheet" href="diagram.css"><link rel="stylesheet" href="views7.css"><link rel="stylesheet" href="faces.css">
+<link rel="stylesheet" href="web.css">
+<header><svg viewBox="0 0 36 32"><rect x="2" y="6" width="32" height="21" rx="5"/><path d="M11 6V3h14v3M10 13v7m8-7v7m8-7v7"/></svg><button id="model" onclick="models()"></button><small id="controller"></small><button class="push" onclick="help()">ⓘ</button><button id="feedback11" onclick="feedback11()">Обратная связь</button><button class="primary" onclick="menu()">Разъёмы　⌄</button></header>
+<main><section><div class="bar"><b id="simpleTitle" hidden></b><div id="banks"></div><nav><button aria-pressed="true" onclick="setView(false)">Колодка ЭБУ в косе</button><button aria-pressed="false" onclick="setView(true)">ЭБУ</button></nav><small id="face" class="push">Вид на гнёзда</small></div><div class="viewport"><div class="shell"></div></div></section><aside></aside></main>
+<div id="book" hidden><div id="grid"></div><div id="detail"></div></div><footer><div id="badge"></div><div id="info"></div><button id="reset" class="push" onclick="clearAll()">Сброс</button><span id="credit">Created by NzN Customs</span></footer>
+<div id="panel" hidden onclick="if(event.target===this)closeMenu()"><article><div class="bar"><span id="heading"></span><input placeholder="Разъём или номер пина ЭБУ" oninput="filterList()"><button class="push" onclick="closeMenu()">✕</button></div><div id="tabs"></div><div id="makes"></div><div id="list"></div></article></div>
+<script src="data.js"></script><script src="profiles.js"></script><script src="extra.js"></script><script src="mitsubishi.js"></script><script src="faces.js"></script><script src="fuses.js"></script><script src="circuits.js"></script><script src="misc.js"></script><script src="layouts.js"></script><script src="diagram.js"></script><script src="routes7.js"></script><script src="block2114.js"></script><script src="samara8.js"></script><script src="reverse.js"></script><script src="lighting7.js"></script><script src="favorites.js"></script><script src="instrument-panels.js"></script><script src="book.js"></script><script src="upgrade9.js"></script><link rel="stylesheet" href="pair11.css"><script src="pair11.js"></script><script src="bmw.js"></script><script src="wds.js"></script><script src="cards.js"></script><script src="app.js"></script></html>
+
