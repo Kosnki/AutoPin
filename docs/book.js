@@ -98,13 +98,18 @@ function drawBook(name,selected){
  const data=page.groups[part],protection=part==='Защита'
  const ids=Object.keys(data)
  cells.className=ids.length<=6?'few':ids.length<=13?'some':''
+ const rear=page.gazRear?.section===part
  const kind=protection?'Предохранители и реле':page.kind||'Выводы колодки'
  let picked
  function choose(id){
   picked=id
   const [code,label]=data[id]
   detail.textContent=''
-  if(!pinDetails8(detail,part+'/'+id)){
+  if(rear){
+   addEl(detail,'strong',id)
+   addEl(detail,'div',label)
+   gazRearDetails(detail,page,id)
+  }else if(!pinDetails8(detail,part+'/'+id)){
    addEl(detail,'small',page.terminalDiagram?.section===part?'Резьбовые клеммы':part+'  /  '+kind)
    addEl(detail,'strong',id+(code?'  ·  '+code+(protection?' А':''):''))
    addEl(detail,'div',label)
@@ -114,6 +119,7 @@ function drawBook(name,selected){
    if(fuse)addEl(detail,'p',fuse[1])
   }
   for(const entry of cells.querySelectorAll("button[data-key]"))entry.setAttribute('aria-pressed',entry.dataset.key===id)
+  if(protection&&page.gazRear)addEl(detail,'button','↻ Оборот',()=>drawBook(page.gazRear.section,id)).className='gaz-rear-jump'
   if(category===instrumentCategory)showInstrumentLink(detail,page,part,id)
   trace7(id);if(protection)partNote8(detail,id);if(page===adapter9)highlight9(id);else lampView7(detail,id,choose)
   detail.scrollTop=0
@@ -129,7 +135,7 @@ function drawBook(name,selected){
  $('#badge').textContent=page.kind||'Блок'
  $('#info').textContent=({'Приборная панель':'Номера выводов по источнику. Расположение гнёзд показано условно.',Лампы:'Номера ламп на электросхеме. Нумерация пинов колодки не установлена.',Порядок:'Позиции по описанию, сверху вниз. Сверь ориентацию платы.',Провода:'Обозначения проводов и цепей. Расшифровка цветов в ⓘ.',Функции:'Обзор функций. Распиновка для этих кузовов не подтверждена.',Контакты:'Сверяй номера по маркировке корпуса. Сетка не передаёт форму разъёма.'})[page.kind]||(protection?'Основные цепи. Сверь исполнение и номинал с крышкой блока.':'Показаны известные выводы по маркировке, без привязки к расположению.')
  if(selected!==null)choose(ids.includes(selected)?selected:ids[0])
- else addEl(detail,'div','Выбери контакт или элемент')
+ else addEl(detail,'div',rear?'Выбери держатель, чтобы открыть его выводы':'Выбери контакт или элемент')
  flipSetup7(head,()=>picked)
  const active=cells.querySelector('[aria-pressed=true]')
  if(selected)cells.scrollTop=active.offsetTop-cells.clientHeight/3
@@ -165,10 +171,11 @@ function bookResults(){
  const q=norm(search.value.trim())
  for(const [name,data] of Object.entries(page.groups))for(const [id,[code,label]] of Object.entries(data)){
  const extra=samaraPins.get(page)?.[name+'/'+id]
+ const rearPins=page.gazRear?.section===name?Object.values(page.gazRear.pins[id]||{}).flat():[]
  const addr=q.match(/^[шхx]\s*(\d+)\s*[/.-]\s*(\d+)$/)
  if(extra&&addr){
   if(name.slice(1)!==addr[1]||id!==addr[2])continue
- }else if(![name,id,code,label,extra?.color||'',extra?.harness||'',extra?.note||'',extra?'ш'+name.slice(1):'',extra?'х'+name.slice(1):'',extra?'x'+name.slice(1):''].some(x=>norm(x).includes(q)))continue
+ }else if(![name,id,code,label,...rearPins,extra?.color||'',extra?.harness||'',extra?.note||'',extra?'ш'+name.slice(1):'',extra?'х'+name.slice(1):'',extra?'x'+name.slice(1):''].some(x=>norm(x).includes(q)))continue
  const b=addEl(list,'button','',()=>{closeMenu();drawBook(name,id)})
  addEl(b,'b',name+' / '+id);addEl(b,'span',(code?code+(name==='Защита'?' А':'')+' · ':'')+label)
  favoriteRow(b,bookFavoriteKey(category,page,name,id))
@@ -183,7 +190,8 @@ function bookHelp(){
  list.textContent=''
  addEl(list,'b',page.name+' · '+page.version)
  addEl(list,'p',page.description||$('#info').textContent)
- addEl(list,'p','Цвета проводов по схеме могут отличаться. Ч — чёрный, Б — белый, Г — голубой, З — зелёный, Ж — жёлтый, О — оранжевый, П — красный, К — коричневый, Р — розовый, С — серый, Ф — фиолетовый. Вторая буква обозначает полосу.')
+ if(page.gazRear)addEl(list,'p','Обозначения Galant: Б — белый, Г — голубой, Ж — жёлтый, З — зелёный, К — красный, Кч — коричневый, О — оранжевый, Р — розовый, С — серый, Ф — фиолетовый, Ч — чёрный. Второй код обозначает цвет полосы.')
+ else addEl(list,'p','Цвета проводов по схеме могут отличаться. Ч — чёрный, Б — белый, Г — голубой, З — зелёный, Ж — жёлтый, О — оранжевый, П — красный, К — коричневый, Р — розовый, С — серый, Ф — фиолетовый. Вторая буква обозначает полосу.')
  addEl(list,'p','Увеличение открывает прокрутку. Цифры без буквы на блоке обозначают предохранители F. Серые заштрихованные места не описаны в этом исполнении. В списке доступны и позиции без точной привязки. Зеркальный вид — ответная часть. Для личной метки нажимай «Моя защёлка» до нужной стороны или снятия метки.')
  if(backs.get(page)?.figure===16)addEl(list,'p','Назначение пар клемм дано по альбому 2190, лист 15. Для 1118 и 2170 это сопоставление по совпадающей нумерации на чертежах. Проверяй исполнение и цепь. Релейная часть дана списком групп, без геометрии.')
  if(backs.has(page))addEl(list,'p','Оборот показывает выводы блока. Нажми на название колодки для увеличения. Бирюзовый — выбранный пин, золотой — связанные выводы. Цепи через реле не обязательно прозваниваются напрямую. Показаны известные ответвления без общих шин. Сверяй индекс блока.')
