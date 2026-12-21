@@ -61,3 +61,42 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--mint);outline-offse
  #panel.picker #tabs{flex-wrap:wrap;gap:4px;padding-bottom:6px}
  #panel #tabs button{padding:7px 9px}
 }
+
+/* In landscape the browser toolbar can reduce the visible height. */
+@media (orientation:landscape) and (max-height:460px){
+ body{font-size:clamp(11px,min(1.8vw,4.4dvh),18px)}
+ header,footer{height:auto}
+ header{min-height:44px;padding-block:4px}
+ header button{min-height:34px;padding-block:.42em}
+ footer{min-height:50px;padding-block:5px 16px}
+ footer #reset{margin-bottom:0}
+ footer #info{margin-right:0;max-height:16dvh}
+ #credit{bottom:3px;font-size:10px}
+
+ main{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(min-content,1fr);
+  align-items:start;align-items:safe center;overflow:auto;padding-block:5px
+ }
+ main section,main.split section{width:100%;min-width:0}
+ main aside{
+  position:static;max-height:none;min-width:0;margin-inline-start:1.6vw;
+  overflow:visible;gap:4px;padding-block:3px
+ }
+ main section .bar{flex-wrap:wrap;margin-bottom:clamp(4px,1.8dvh,8px)}
+ main #banks{max-width:100%;overflow-x:auto}
+ main .bar + .viewport{padding-block:clamp(5px,2.4dvh,12px)}
+ main .shell{height:clamp(100px,39dvh,210px)}
+ main.multi .shell{height:clamp(106px,42dvh,204px)}
+ main.short .shell{height:clamp(90px,31dvh,156px)}
+ main.mitsubishi .shell{height:auto;min-height:clamp(88px,33dvh,170px)}
+ main.mitsubishi .row button{height:clamp(14px,5.6dvh,25px)}
+ main .switches,main .branch{min-height:0;height:auto}
+ main aside .plug:not(.relay){gap:2px;padding-block:4px}
+ main aside .plug:not(.relay) :is(button,span){max-height:clamp(16px,6dvh,32px)}
+ main aside .plug.round :is(button,span){max-width:clamp(16px,6dvh,32px)}
+ main .switches button,main .branch button{padding-block:.3em}
+ main aside .plug.relay{
+  --relay-contact-width:clamp(24px,6.5dvh,36px);
+  --relay-contact-length:clamp(46px,12dvh,68px)
+ }
+}
