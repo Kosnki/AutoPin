@@ -12,7 +12,7 @@ function gazRearBlock(item,sheet,pins,variants){
   if(item.groups.Защита[id])group[id]=['',item.groups.Защита[id][1]]
  }
  item.gazRear={section,w,h,boxes,pins,variants,sheet,rearContacts:true,
-  note:'Сторона проводов · держатели по крышке · порядок выводов условный'}
+  note:'Сторона проводов · нажми клемму · расположение клемм внутри держателей условное'}
  item.refs.push(gazRearSource,gazRearSheet(sheet))
 }
 
@@ -182,28 +182,77 @@ gazRearBlock(gazNextBlocks[1],3,{
  K7:'Второе реле разгрузки есть на крышке, на листе 3 показано одно.'
 })
 
-function gazRearDetails(detail,item,id){
+function gazRearContacts(item,id){
+ const known=item.gazRear.pins[id]
+ if(id==='+12 В')return ['Питание']
+ if(known&&id[0]!=='F')return Object.keys(known)
+ if(id[0]==='F')return ['Вход','Выход']
+ return ['30','87','85','86']
+}
+
+function gazRearRole(item,id,pin){
+ if(id[0]==='F')return pin==='Вход'?'Питание до предохранителя':'Цепь после предохранителя'
+ if(item.gazRear.sheet===3&&id==='K1'&&pin==='86')return 'Управление стеклоочистителем и омывателем'
+ return ({
+  30:'Общий силовой контакт',87:'Выход переключаемой цепи',
+  88:'Второй контакт переключаемой цепи',85:'Управление · обмотка реле',86:'Управление · обмотка реле',
+  15:'Питание реле',31:'Масса', '31b':'Цепь укладки щёток',j:'Управление стеклоочистителем',S:'Вход управления'
+ })[pin]||'Питание блока'
+}
+
+function gazRearHolder(item,id,[,,width,height],selected,terminal,choose){
+ const holder=document.createElement('div')
+ holder.className='gaz-rear-holder'
+ holder.dataset.key=id
+ holder.setAttribute('role','group')
+ holder.setAttribute('aria-label',id+' · '+item.groups.Защита[id][1])
+ holder.classList.toggle('gaz-rear-selected',id===selected)
+ const title=addEl(holder,'b',id)
+ title.className='gaz-rear-id'
+ const row=addEl(holder,'div','')
+ row.className='gaz-rear-contacts'
+ const pins=gazRearContacts(item,id)
+ const fuse=id[0]==='F'
+ holder.classList.toggle('gaz-rear-horizontal',fuse&&width>height)
+ const columns=fuse?(width>height?2:1):height<1.2?pins.length:Math.min(pins.length,pins.length>4?3:2)
+ row.style.setProperty('--gaz-cols',columns)
+ for(const pin of pins){
+  const key=fuse?(pin==='Вход'?'Вх':'Вых'):pin
+  const b=addEl(row,'button',key,()=>choose(id,pin))
+  b.type='button'
+  b.dataset.key=id
+  b.dataset.pin=pin
+  b.setAttribute('aria-label',id+' · '+pin+' · '+gazRearRole(item,id,pin))
+  b.setAttribute('aria-pressed',id===selected&&pin===terminal)
+  b.classList.toggle('gaz-rear-control',id[0]==='K'&&['85','86','j','S','31','31b'].includes(pin))
+  b.classList.toggle('gaz-rear-unknown',!item.gazRear.pins[id]?.[pin]?.[0])
+ }
+ return holder
+}
+
+function gazRearDetails(detail,item,id,pin,choose){
  const {pins,variants,sheet}=item.gazRear
- const contacts=pins[id]
  const note=variants[id]
- if(contacts){
-  const table=addEl(detail,'dl','')
-  table.className='gaz-rear-pins'
-  for(const [pin,[wire,description]] of Object.entries(contacts)){
-   addEl(table,'dt',pin+(wire?' · '+wire:''))
-   addEl(table,'dd',description)
-  }
+ if(pin){
+  const [wire,description]=pins[id]?.[pin]||['','Назначение провода для этой клеммы на листе не указано.']
+  addEl(detail,'strong',id+' · '+pin)
+  addEl(detail,'div',gazRearRole(item,id,pin)).className='gaz-rear-role'
+  addEl(detail,'div',description)
+  if(wire)addEl(detail,'p','Код цвета на схеме · '+wire).className='gaz-rear-wire'
+ }else{
+  addEl(detail,'strong',id)
+  const row=addEl(detail,'div','')
+  row.className='gaz-rear-detail-contacts'
+  for(const key of gazRearContacts(item,id))addEl(row,'button',key,()=>choose(id,key))
  }
  if(note)addEl(detail,'p',note).className='gaz-rear-note'
- else if(!contacts)addEl(detail,'p','Подключения этой позиции на листе не показаны.')
- const source=addEl(detail,'a','Лист '+sheet+' · Galant Motors')
- source.href=gazRearSheet(sheet)
- source.target='_blank'
- source.rel='noopener noreferrer'
- if((sheet===2&&id==='K8')||(sheet===3&&id==='K1')){
-  const wipers=addEl(detail,'a','Лист 7 · Стеклоочиститель')
-  wipers.href=gazRearSheet(7)
-  wipers.target='_blank'
-  wipers.rel='noopener noreferrer'
+ const links=addEl(detail,'p','')
+ links.className='gaz-rear-sources'
+ const sheets=(sheet===2&&id==='K8')||(sheet===3&&id==='K1')?[sheet,7]:[sheet]
+ for(const n of sheets){
+  const source=addEl(links,'a',n===7?'Лист 7 · Стеклоочиститель':'Лист '+n+' · Galant Motors')
+  source.href=gazRearSheet(n)
+  source.target='_blank'
+  source.rel='noopener noreferrer'
  }
 }

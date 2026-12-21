@@ -33,10 +33,22 @@
 #cells.physical6 .stud6[aria-pressed=true]{background:var(--mint);color:#092820}
 .vacant6.bus6{background:#72572f;color:#fff4dc}
 .vacant6.link6{background:#374655;color:#dfe9f3}
-#cells.physical6 .rear-holder6{background:#263b48;color:#e2f2f6}
-.gaz-rear-pins{display:grid;grid-template-columns:max-content 1fr;gap:.45em .65em;margin:.75em 0;align-items:start}
-.gaz-rear-pins dt{padding:.3em .4em;border:1px solid #536b79;border-radius:.3em;background:#1f3540;color:#d4ede9;font-weight:600;white-space:nowrap}
-.gaz-rear-pins dd{margin:0;padding:.3em 0;min-width:0}
-.gaz-rear-note{color:var(--gold);font-size:.9em}
+
+.gaz-rear-holder{position:absolute;display:flex;flex-direction:column;min-width:0;min-height:0;box-sizing:border-box;padding:1px;gap:1px;border:1px solid #536a7b;border-radius:4px;background:#1f303e;color:#e2f2f6}
+.gaz-rear-holder.gaz-rear-selected{border-color:var(--mint)}
+.gaz-rear-id{display:block;text-align:center;line-height:1;font-size:var(--gaz-pin-size);white-space:nowrap}
+.gaz-rear-contacts{display:grid;grid-template-columns:repeat(var(--gaz-cols),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:1px;flex:1;min-height:0}
+.gaz-rear-horizontal{flex-direction:row;align-items:stretch}
+.gaz-rear-horizontal .gaz-rear-id{align-self:center;padding:0 2px}
+.gaz-rear-horizontal .gaz-rear-contacts{min-width:0}
+#cells.physical6 .gaz-rear-contacts button{position:static;min-width:0;height:100%;border:0;border-radius:2px;background:#334b5b;color:#e7f4fb;font-size:var(--gaz-pin-size);font-weight:700;box-shadow:none}
+#cells.physical6 .gaz-rear-contacts .gaz-rear-control{background:#1b4848;color:#cef8f0}
+#cells.physical6 .gaz-rear-contacts .gaz-rear-unknown{color:#bdcdd5;background:#23333d}
+#cells.physical6 .gaz-rear-contacts button[aria-pressed=true]{background:var(--mint);color:#08241f}
+.gaz-rear-role{margin:.25em 0;color:var(--mint);font-size:.92em}
+.gaz-rear-wire,.gaz-rear-note{margin:.65em 0;font-size:.9em}
+.gaz-rear-note{color:var(--gold)}
+.gaz-rear-detail-contacts{display:flex;gap:.3em;flex-wrap:wrap}
 .gaz-rear-jump{margin-top:.65em}
-#detail :is(.gaz-rear-pins,.gaz-rear-note)~a{color:var(--mint);font-size:.86em;display:inline-block;margin:0 .7em .25em 0}
+#detail .gaz-rear-sources a{color:var(--mint);font-size:.86em;display:inline-block;margin:0 .7em .25em 0}
+#sections #tools6{margin:0 0 0 auto}

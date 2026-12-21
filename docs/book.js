@@ -75,7 +75,7 @@ function openBook(tab,i,groupName,selected){
  $('#reset').onclick=()=>{Object.assign(viewState,{list:false,mirror:false,large:false,portrait:false});drawBook(page.groups.Защита?'Защита':part,null)}
  drawBook(groupName,selected)
 }
-function drawBook(name,selected){
+function drawBook(name,selected,terminal){
  reverseState=null
  $('#reset').hidden=false
  $('#reset').onclick=()=>{Object.assign(viewState,{list:false,mirror:false,large:false,portrait:false});drawBook(page.groups.Защита?'Защита':part,null)}
@@ -100,15 +100,15 @@ function drawBook(name,selected){
  cells.className=ids.length<=6?'few':ids.length<=13?'some':''
  const rear=page.gazRear?.section===part
  const kind=protection?'Предохранители и реле':page.kind||'Выводы колодки'
- let picked
- function choose(id){
+ let picked,pickedTerminal
+ function choose(id,pin){
   picked=id
+  pickedTerminal=pin
   const [code,label]=data[id]
   detail.textContent=''
   if(rear){
-   addEl(detail,'strong',id)
-   addEl(detail,'div',label)
-   gazRearDetails(detail,page,id)
+   addEl(detail,'small',id+' · '+label)
+   gazRearDetails(detail,page,id,pin,choose)
   }else if(!pinDetails8(detail,part+'/'+id)){
    addEl(detail,'small',page.terminalDiagram?.section===part?'Резьбовые клеммы':part+'  /  '+kind)
    addEl(detail,'strong',id+(code?'  ·  '+code+(protection?' А':''):''))
@@ -118,7 +118,10 @@ function drawBook(name,selected){
    const fuse=page.groups.Защита[code||label.split(/[ /]/)[0]]
    if(fuse)addEl(detail,'p',fuse[1])
   }
-  for(const entry of cells.querySelectorAll("button[data-key]"))entry.setAttribute('aria-pressed',entry.dataset.key===id)
+  for(const entry of cells.querySelectorAll("button[data-key]"))entry.setAttribute('aria-pressed',
+   entry.dataset.key===id&&(!entry.dataset.pin||entry.dataset.pin===pin))
+  if(rear)for(const holder of cells.querySelectorAll('.gaz-rear-holder'))
+   holder.classList.toggle('gaz-rear-selected',holder.dataset.key===id)
   if(protection&&page.gazRear)addEl(detail,'button','↻ Оборот',()=>drawBook(page.gazRear.section,id)).className='gaz-rear-jump'
   if(category===instrumentCategory)showInstrumentLink(detail,page,part,id)
   trace7(id);if(protection)partNote8(detail,id);if(page===adapter9)highlight9(id);else lampView7(detail,id,choose)
@@ -134,8 +137,8 @@ function drawBook(name,selected){
  })
  $('#badge').textContent=page.kind||'Блок'
  $('#info').textContent=({'Приборная панель':'Номера выводов по источнику. Расположение гнёзд показано условно.',Лампы:'Номера ламп на электросхеме. Нумерация пинов колодки не установлена.',Порядок:'Позиции по описанию, сверху вниз. Сверь ориентацию платы.',Провода:'Обозначения проводов и цепей. Расшифровка цветов в ⓘ.',Функции:'Обзор функций. Распиновка для этих кузовов не подтверждена.',Контакты:'Сверяй номера по маркировке корпуса. Сетка не передаёт форму разъёма.'})[page.kind]||(protection?'Основные цепи. Сверь исполнение и номинал с крышкой блока.':'Показаны известные выводы по маркировке, без привязки к расположению.')
- if(selected!==null)choose(ids.includes(selected)?selected:ids[0])
- else addEl(detail,'div',rear?'Выбери держатель, чтобы открыть его выводы':'Выбери контакт или элемент')
+ if(selected!==null)choose(ids.includes(selected)?selected:ids[0],terminal)
+ else addEl(detail,'div',rear?'Выбери контакт внутри реле или предохранителя':'Выбери контакт или элемент')
  flipSetup7(head,()=>picked)
  const active=cells.querySelector('[aria-pressed=true]')
  if(selected)cells.scrollTop=active.offsetTop-cells.clientHeight/3
@@ -154,7 +157,7 @@ function drawBook(name,selected){
 
  if(scheme){
   if(selected&&(!scheme.boxes[selected.replace('*','')]||selected.endsWith('*')&&data[selected.slice(0,-1)]))viewState.list=true
-  diagramView(grid,cells,scheme,()=>picked)
+  diagramView(grid,cells,scheme,()=>picked,choose,()=>pickedTerminal)
  }
  const currentTab=head.querySelector('[aria-pressed=true]')
  if(currentTab)head.scrollLeft=currentTab.offsetLeft-head.clientWidth/3
