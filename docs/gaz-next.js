@@ -1,4 +1,5 @@
 const gazNextManual='https://avtospecplast.ru/image/catalog/re-gazel-next-A21R22-3902010.pdf#page='
+const gazNextKopir='https://zavod-kopir.ru/upload/cat_izd_avtoprom_2025_v13.pdf#page='
 const gazNextModel='Cummins ISF 2.8 · 2022'
 const gazNextBlocks=[]
 
@@ -6,6 +7,7 @@ function gazNextBlock(name,kind,source,refs,description,note,w,h,boxes,protectio
  const item={name,version:gazNextModel,kind,url:gazNextManual+source,refs,description,groups:{Защита:protection}}
  gazNextBlocks.push(item)
  physical.set(item,{w,h,boxes,note})
+ return item
 }
 
 {
@@ -105,9 +107,10 @@ function gazNextBlock(name,kind,source,refs,description,note,w,h,boxes,protectio
  })
 }
 
-gazNextBlock('ГАЗель NEXT — силовой блок','Силовые предохранители',168,
- ['https://vsepredohraniteli.ru/wp-content/uploads/2020/05/next.pdf#page=145'],
- 'Справа на щитке передка. Показано исполнение из руководства A21R22-3902010 РЭ с номиналами 150/90/90/30 А. В более раннем руководстве указаны 125 А для позиции 1 и 40 А для позиции 4. Сверьте исполнение по маркировке своего блока.',
+const gazNextPower=gazNextBlock('ГАЗель NEXT — силовой блок','Силовые предохранители',168,
+ [gazNextKopir+81,'https://www.galantmotors.ru/document/shema/gazel/Next/Gazel_Next_image_2.jpg',
+  'https://www.drive2.ru/l/581200473126601111/'],
+ 'Справа на щитке передка. Показано исполнение БПР-4.22 (Ф5.3722.001-30) на 150/90/90/30 А из руководства ГАЗ и каталога КОПИР 2025 года. Шпильки находятся под крышкой по обе стороны плавких вставок. Сверьте маркировку своего блока.',
  'Вид со стороны плавких вставок · исполнение 150/90/90/30 А',8,3,
  {F1:[0,0,1.8,3],F2:[2.07,0,1.8,3],F3:[4.13,0,1.8,3],F4:[6.2,0,1.8,3]},{
   F1:['150','Предпусковой подогреватель воздуха'],
@@ -115,3 +118,25 @@ gazNextBlock('ГАЗель NEXT — силовой блок','Силовые п�
   F3:['90','Резерв'],
   F4:['30','Система управления двигателем']
  })
+
+{
+ const section='Клеммы',boxes={'Общая шина +12 В':[.25,.25,7.5,.65]}
+ const contacts=gazNextPower.groups[section]={}
+ const leads=[
+  'К реле предпускового подогрева воздуха',
+  'Общая плюсовая цепь автомобиля · питание блоков в салоне и под капотом',
+  'Резерв · выход без штатного провода',
+  'Питание системы управления двигателем'
+ ]
+ for(const [i,x] of [.57,2.25,4.7,6.38].entries()){
+  const n=i+1,key='F'+n,feed='Вход '+n,output='Выход '+n
+  const feedLabel=n===4?'Здесь подключён кабель +АКБ по схеме F41. Все четыре верхние шпильки соединены шиной.':
+   'Шпилька общей шины питания от АКБ перед '+key+'. Верхний ряд соединён шиной.'
+  contacts[feed]=['+12 В',feedLabel]
+  contacts[output]=[gazNextPower.groups.Защита[key][0]+' А',key+' · '+leads[i]]
+  boxes[feed]=[x,1.04,1.05,1.03]
+  boxes[key]=[x+.29,2.04,.47,.9]
+  boxes[output]=[x,2.91,1.05,1.03]
+ }
+ gazNextPower.terminalDiagram={section,w:8,h:4.15,boxes,note:'Под крышкой · со стороны плавких вставок',studs:true}
+}

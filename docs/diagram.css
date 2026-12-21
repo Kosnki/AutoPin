@@ -29,3 +29,7 @@
 .divider6{position:absolute;left:45%;width:10%;height:90%;top:5%;border-radius:3px;background:#546778;border:2px solid #93a6b6}
 .individual6{box-shadow:none;background:none}.individual6 #cells.physical6 .pin6{border:4px solid #0e151d;border-radius:12px}
 .x116{background:#121c26;border:1px solid #8093a2;color:#b5c5ce;letter-spacing:.1em}
+#cells.physical6 .stud6{border-radius:1em;background:#435464;color:#eef6ff;z-index:1}
+#cells.physical6 .stud6[aria-pressed=true]{background:var(--mint);color:#092820}
+.vacant6.bus6{background:#72572f;color:#fff4dc}
+.vacant6.link6{background:#374655;color:#dfe9f3}

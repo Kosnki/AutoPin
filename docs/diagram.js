@@ -41,6 +41,7 @@ function connector(item,section){
  return null
 }
 function diagramFor(item,section){
+ if(item.terminalDiagram?.section===section)return item.terminalDiagram
  const back=backs.get(item)
  const plug=back?.plugs.find(o=>o.label===section&&o.label.startsWith('Выводы')===false)
  if(plug){
@@ -127,7 +128,7 @@ function diagramView(grid,cells,scheme,selection){
   place(button,rect)
 
 
-  button.className=plug?'pin6':/^[KR]/.test(k)?'relay6':'fuse6'
+  button.className=scheme.studs?'stud6':plug?'pin6':/^[KR]/.test(k)?'relay6':'fuse6'
   if(!plug&&/^F/.test(k))button.firstChild.textContent=k.slice(1)
   if(scheme.individual)button.classList.add('lamp6')
   button.title=data[k][1]
@@ -137,6 +138,7 @@ function diagramView(grid,cells,scheme,selection){
   if(data[k]||data[k+'*'])continue
   const empty=addEl(cells,'span',k.startsWith('Зап.')?'З':k)
   empty.className=['Ш11','X11'].includes(k)?'vacant6 x116':'vacant6'
+  if(scheme.studs)empty.classList.add(k.startsWith('F')?'link6':'bus6')
   place(empty,rect)
  }
  if(unknown.length){
