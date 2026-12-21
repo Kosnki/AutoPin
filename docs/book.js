@@ -105,7 +105,7 @@ function drawBook(name,selected){
   const [code,label]=data[id]
   detail.textContent=''
   if(!pinDetails8(detail,part+'/'+id)){
-   addEl(detail,'small',part+'  /  '+kind)
+   addEl(detail,'small',page.terminalDiagram?.section===part?'Резьбовые клеммы':part+'  /  '+kind)
    addEl(detail,'strong',id+(code?'  ·  '+code+(protection?' А':''):''))
    addEl(detail,'div',label)
   }
