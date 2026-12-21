@@ -1,12 +1,12 @@
-let page=null,category=0,part=''
-const shelf=[null,families,misc,null,instrumentPanels]
+let page=null,category=0,part='',blockMake='ВАЗ'
+const shelf=[null,[...families,...gazNextBlocks],misc,null,instrumentPanels]
 const titles=['Косы ЭБУ','Монтажные блоки','Прочее','Избранное','Приборные панели']
 function addEl(parent,tag,value,click){
  const e=document.createElement(tag);e.textContent=value
  if(click)e.onclick=click
  parent.appendChild(e);return e
 }
-function models(tab=category,make=ecuMake(profile)){
+function models(tab=category,make=tab===1?blockMake:ecuMake(profile)){
  saveList()
  const makes=$('#makes')
  makes.textContent=''
@@ -27,7 +27,12 @@ function models(tab=category,make=ecuMake(profile)){
   return restoreList('favorites')
  }
  list.textContent=''
- const items=shelf[tab].map((item,i)=>[item,i])
+ let items=shelf[tab].map((item,i)=>[item,i])
+ if(tab===1){
+  blockMake=make
+  for(const name of ['ВАЗ','ГАЗ'])addEl(makes,'button',name,()=>models(1,name)).setAttribute('aria-pressed',name===make)
+  items=items.filter(([,i])=>(i<families.length)===(make==='ВАЗ'))
+ }
  if(tab===instrumentCategory)items.sort(([a],[b])=>a.name.localeCompare(b.name,'ru',{numeric:true}))
  items.forEach(([item,i])=>{
  const b=addEl(list,'button','',()=>openBook(tab,i))
@@ -40,9 +45,9 @@ function models(tab=category,make=ecuMake(profile)){
  favoriteRow(b,bookFavoriteKey(tab,item))
  })
  if(tab===2)list.prepend(list.children[misc.indexOf(adapter9)])
- if(tab===1)list.insertBefore(list.children[specIndex],list.children[4])
+ if(tab===1&&make==='ВАЗ')list.insertBefore(list.children[specIndex],list.children[4])
  sortFavoriteRows(list)
- restoreList('models'+tab)
+ restoreList('models'+tab+(tab===1?make:''))
 }
 function leaveBook(){
  reverseState=null;page=null;category=0
@@ -60,6 +65,7 @@ function openBook(tab,i,groupName,selected){
  if(page!==shelf[tab][i])resetResults()
  closeMenu()
  viewState.portrait=viewState.mirror=viewState.large=viewState.list=false;category=tab;page=shelf[tab][i]
+ if(tab===1)blockMake=i<families.length?'ВАЗ':'ГАЗ'
  document.body.classList.add('reading')
  $('#book').hidden=false
  $('#model').textContent=page.name+'　⌄'
@@ -176,7 +182,7 @@ function bookHelp(){
  $('#heading').textContent='О схеме'
  list.textContent=''
  addEl(list,'b',page.name+' · '+page.version)
- addEl(list,'p',$('#info').textContent)
+ addEl(list,'p',page.description||$('#info').textContent)
  addEl(list,'p','Цвета проводов по схеме могут отличаться. Ч — чёрный, Б — белый, Г — голубой, З — зелёный, Ж — жёлтый, О — оранжевый, П — красный, К — коричневый, Р — розовый, С — серый, Ф — фиолетовый. Вторая буква обозначает полосу.')
  addEl(list,'p','Увеличение открывает прокрутку. Цифры без буквы на блоке обозначают предохранители F. Серые заштрихованные места не описаны в этом исполнении. В списке доступны и позиции без точной привязки. Зеркальный вид — ответная часть. Для личной метки нажимай «Моя защёлка» до нужной стороны или снятия метки.')
  if(backs.get(page)?.figure===16)addEl(list,'p','Назначение пар клемм дано по альбому 2190, лист 15. Для 1118 и 2170 это сопоставление по совпадающей нумерации на чертежах. Проверяй исполнение и цепь. Релейная часть дана списком групп, без геометрии.')
