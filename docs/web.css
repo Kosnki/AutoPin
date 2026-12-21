@@ -18,11 +18,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--mint);outline-offse
 @media (orientation:portrait) and (max-width:760px){
  body{font-size:14px}
  header{
-  height:auto;min-height:96px;display:grid;grid-template-columns:repeat(3,minmax(0,auto));
+  height:auto;min-height:96px;display:grid;grid-template-columns:42px minmax(0,1fr) minmax(0,1fr);
   gap:6px;padding:8px 10px
  }
- header #model{grid-column:1 / 3;max-width:none;min-width:0;text-align:left}
- header #controller{grid-column:3;max-width:none;min-width:0;white-space:normal}
+ header #model{grid-column:1 / -1;max-width:none;min-width:0;text-align:left}
  header .push{margin:0}
  header button{min-height:36px;padding:6px}
  header .primary{grid-column:3}
