@@ -82,3 +82,20 @@ aside{padding-bottom:1vh}
 .plug.top{margin-top:4.2vh}
 .plug.top i{height:4vh}
 @media(min-aspect-ratio: 21/10){aside>small{font-size:.79em}.plug.dense div button,.plug.dense div span{height:4.6vh}.branch button{font-size:.82em}.plug.round{padding:1.1vw}}
+
+.mitsubishi .rvr-ecu .ecu-connector{
+ position:relative;
+ padding-top:clamp(8px,2.3vh,14px);
+}
+.rvr-ecu .ecu-latch{
+ position:absolute;top:0;left:50%;transform:translate(-50%,-68%);
+ width:clamp(17px,33%,53px);height:clamp(7px,2.8vh,14px);
+ border:2px solid var(--mint);border-radius:4px 4px 2px 2px;
+ background:#10232b;pointer-events:none;
+}
+.rvr-ecu .ecu-latch:after{
+ content:'';position:absolute;bottom:-2px;left:35%;width:30%;height:50%;
+ border:1px solid var(--mint);border-radius:2px;background:#2c5358;
+}
+.module .rvr-ecu .ecu-latch,.module .rvr-ecu .ecu-latch:after{border-color:#b9c9d6}
+.rvr-ecu .row button[data-raised]{transform:translateY(-14%)}
