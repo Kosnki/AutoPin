@@ -1,0 +1,265 @@
+const $=q=>document.querySelector(q), panel=$('#panel'),search=$('input'),list=$('#list')
+let preferred=null,branch=0,ecu=false,num=0,current=null,key='',others=[],index=0
+function draw(){
+ if(wdsCards.has(profile[0]))return drawWds()
+ if(mitsubishiProfiles.has(profile[0]))return drawMitsubishi()
+ const rows=[[81,63],[62,44],[43,25],[24,6]].map(([a,b])=>Array.from({length:a-b+1},(_,i)=>a-i))
+ let groups=[[[1,2],[3],[4,5]],rows]
+ if(count===55)groups=[[[1,19],[20,37],[38,55]].map(([a,b])=>Array.from({length:b-a+1},(_,i)=>a+i))]
+ if(count===6)groups=[[[6,5,4,3,2,1]]]
+ if(count===55){
+  groups[0].reverse()
+  if(!ecu)groups[0].forEach(r=>r.reverse())
+ }else if(ecu)groups.forEach(g=>g.reverse())
+ if(count===6&&ecu)groups[0][0].reverse()
+ if(count===88)groups=[[[1,28],[29,55],[56,88]].map(([l,h])=>Array.from({length:h-l+1},(_,i)=>ecu?l+i:h-i))]
+ if(banks.length)groups=[bankFace()]
+ $('#banks').innerHTML=banks.map((b,j)=>'<button class="'+(j===bank?'active':'')+'" onclick="switchBank('+j+')">'+b.name+' '+(b.role==='Кузов'?'кузов':'мотор')+'</button>').join('')
+ $('.shell').innerHTML=groups.map(g=>'<div class="group">'+g.map(r=>'<div class="row">'+r.map(terminal).join('')+'</div>').join('')+'</div>').join('')
+}
+function switchBank(j){
+ if(j===bank)return
+ bank=j;draw();clearAll()
+}
+function setView(value){
+ ecu=value
+ document.querySelectorAll('nav button').forEach((el,i)=>el.setAttribute('aria-pressed',String(!!i===ecu)))
+ $('#face').textContent=ecu?'Вид на штыри':'Вид на гнёзда'
+ $('main').classList.toggle('module',ecu)
+ draw();render();reveal()
+}
+function zoom(btn){
+ let z=$('.viewport').classList.toggle('zoom')
+ btn.textContent=z?'−':'＋'
+ reveal()
+}
+function reveal(){
+ const v=$('.viewport'),el=$('#p'+num)
+ if(el&&v.classList.contains('zoom'))v.scrollLeft+=el.getBoundingClientRect().left-v.getBoundingClientRect().left-v.clientWidth/2
+}
+function clearAll(){
+ wdsPreferred=""
+ mate=false;preferred=null;branch=0;current=null;num=0;key='';others=[]
+ if($('.zoom'))zoom($('.bar button:last-child'))
+ render()
+}
+function selectPin(i){
+ if(!cavity(i))return
+ if(banks.length&&!addresses[i].startsWith(banks[bank].name+' ')){
+  bank=banks.findIndex(b=>addresses[i].startsWith(b.name+' '));draw()
+ }
+ num=i;others=[];index=0
+ for(const p of plugs)for(const [k,[n]] of Object.entries(p.links)){
+ if(n===i||(bus[n]||[]).includes(i))others.push([p,k])
+ }
+ let match=others.findIndex(([p,k])=>p===preferred&&k===key)
+ if(match<0)match=others.findIndex(([p])=>p===preferred)
+ index=match>=0?match:branch<others.length?branch:0
+ ;[current,key]=others[index]||[null,'']
+ render();reveal()
+}
+function cycle(){
+ index=(index+1)%others.length
+ const [next,nextKey]=others[index]
+ if(next!==current&&mitsubishiProfiles.has(profile[0]))mate=false
+ current=next;key=nextKey;preferred=current;branch=index;render()
+}
+function choose(p,k=''){
+ if(current!==p)mate=false
+ if(preferred!==p)branch=0
+ preferred=p;current=p;key=k;others=[]
+ const n=(p.links[k]||[])[0]
+ if(typeof n==='number'){selectPin(n);return}
+ num=0
+ if(n&&mitsubishiProfiles.has(profile[0])){
+  const {junctions}=mitsubishiProfiles.get(profile[0])
+  if(junctions(n)){
+   for(const plug of plugs)for(const [contact,[target]] of Object.entries(plug.links)){
+    if(target===n)others.push([plug,contact])
+   }
+   index=others.findIndex(([plug,contact])=>plug===p&&contact===k)
+  }
+ }
+ render()
+ if(bus[n]&&$('.zoom'))zoom($('.bar button:last-child'))
+}
+// Контуры колодок жгута по рисункам ЭСУД. Ключ корпуса не всегда совпадает с фиксатором.
+const guides={
+ 'Жгут катушек':'right',Катушка:'top',ДК2:'keyed oxygen',ДНД:'lowerkey',
+ ДМРВ:'bottom',ДПКВ:'top',ДПДЗ:'top round',ДТОЖ:'top',ДФ:'top',РХХ:'top',КПА:'top',
+ ДС:'keyed feet',ДД:'keyed ears',ДК:'keyed oxygen'
+}
+function render(){
+ if(wdsCards.has(profile[0]))return renderWds()
+ let p=current,[n,t]=p&&p.links[key]||[], shared=bus[n]||[]
+ $('main').classList.toggle('split',!!(p||num))
+ for(let i=1;i<=count;i++){
+ let el=$('#p'+i);if(!el)continue
+ el.className=i===num?'on':shared.includes(i)?'related':pins[i]?'':'off'
+ }
+ $('#reset').hidden=false
+ let title='Выбери контакт '+unit,desc=count===88?(profile[0]<4000?'M3.1 · образец E36 325i · сверить жгут':profile[0]>5200?'MS41.0 · образец 328i · сверить жгут и номера':'X6000 · E36 VANOS · сверить маркировку DME'):banks.length?'Сверь номер колодки и маркировку крайних пинов':count===6?'БСЗ • 6 выводов по схеме, корпус условный':'Бирюзовый — подключён　 ·　 Серый — не задействован в этой схеме',side='',badge=''
+ if(p){
+ side=plugFace(p)
+ title=key?t||'Нет подключения на схеме':'Выбери контакт справа'
+ badge=key?(num?unit+' '+pinName(num):connectorTitle9(p)+' · '+label(p,key)):''
+ desc=!key?p.title:!n?'Колодка '+p.name:typeof n==='number'?connectorTitle9(p)+'　↔　контакт '+label(p,key):connectorTitle9(p)+' · '+label(p,key)+'　↔　'+n+(shared.length?' · общая цепь с ЭБУ '+shared.join(', '):' · без прямого вывода ЭБУ')
+ if(count===88)desc=p.title+' · '+(key?'контакт '+label(p,key)+' · ':'')+(p.fig?'вид по ETM':'форма условная')+(profile[0]>5200?' · по 328i':profile[0]===3120?' · по 325i':'')
+ if(p.adapter&&key)desc='Переходник · проверь совместимость ЭБУ и прошивки'
+ if(!mitsubishiProfiles.has(profile[0])&&p.name==='Катушка'&&key&&typeof n==='number')title='Модуль зажигания · '+label(p,key)+(n===5?' · цилиндры 1 и 4':' · цилиндры 2 и 3')
+ if(banks.length&&p.name.startsWith('Форсунка'))desc='По цепям · + питание, У управление • '+(num?pinName(num):'от реле')
+ if(n==='Сверить по жгуту'||(profile[0]===52&&num===48)){
+  desc='Схема №52 относит к 48 и ДПКВ, и массу датчиков. Проверь жгут.'
+ }
+ }else if(num){
+ badge=unit+' '+pinName(num)
+ title=pins[num]||(count===88?'Нет назначения в выбранном ETM':banks.length?'Адрес не используется':'Нет подключения по схеме')
+ desc=count===88?'X6000 · '+profile[2]+' · сверить исполнение':pins[num]?'Цепь жгута без отдельной колодки датчика':count===81&&other[num]?other[num]+' — в других исполнениях':'На выбранной схеме провод отсутствует'
+ side='<strong>'+(pins[num]?'Цепь жгута':count===88?'Нет данных':banks.length?'Нет цепи':'Свободно')+'</strong><small>Пин '+pinName(num)+' · '+profile[1]+'</small>'
+ }
+ if(mitsubishiProfiles.has(profile[0])){
+  const wire=mitsubishiProfiles.get(profile[0]).wires?.[num]
+  if(num&&!pins[num]){
+   title='Назначение не указано'
+   desc='Контакт '+num+' · '+profile[3]
+   side=''
+  }else if(!p&&!num){
+   desc=mitsubishiProfiles.get(profile[0]).note
+  }else if(!p&&num){
+   desc='Контакт '+num+' · '+profile[3]
+  }else if(p&&key&&!p.links[key]){
+   title='Цепь не указана в источнике'
+  }else if(p&&key&&typeof n==='string'&&!shared.length){
+   desc=connectorTitle9(p)+' · контакт '+label(p,key)
+  }
+  if(wire)desc+=' · провод '+wire
+ }
+ $('aside').innerHTML=side
+ $('#badge').textContent=badge
+ $('#info').innerHTML='<b>'+title+'</b><br><small>'+desc+'</small>'
+}
+const positions=new Map()
+let visibleList='',queryText=''
+function saveList(){
+ if(visibleList&&!panel.hidden)positions.set(visibleList,list.scrollTop)
+ visibleList=''
+}
+function restoreList(key){
+ visibleList=key
+ list.scrollTop=positions.get(key)||0
+}
+function resetResults(){
+ queryText=''
+ for(const key of positions.keys())if(key.startsWith('results:'))positions.delete(key)
+}
+function closeMenu(){saveList();panel.classList.remove("picker");$("#heading").textContent="";panel.hidden=true;search.blur()}
+function menu(){
+ if(page)return bookMenu()
+ panel.classList.remove('picker')
+ $('#heading').textContent=profile[1]+' · '+(wdsCards.has(profile[0])?banks.length:plugs.length)+' разъёмов'
+ search.placeholder='Разъём или номер пина '+unit;panel.hidden=false;search.hidden=false;search.value=queryText;filterList()}
+function filterList(){
+ if(!panel.classList.contains("picker"))saveList()
+ if(!panel.classList.contains("picker"))queryText=search.value
+ if(page&&!panel.classList.contains('picker'))return bookResults()
+ // Только связи, заново созданные loadData для активного исполнения.
+ if(panel.classList.contains('picker')){
+  const norm=s=>s.toLowerCase().replace(/[.\s]/g,'')
+  for(const el of list.children)el.hidden=!search.value.trim().split(/\s+/).every(v=>norm(el.firstElementChild.textContent).includes(norm(v)))
+  list.scrollTop=0;return
+ }
+ if(wdsCards.has(profile[0]))return wdsSearch()
+ let q=search.value.trim().toLowerCase()
+ list.replaceChildren()
+ const queryPin=q.replace(/\s/g,'').replace('х','x')
+ for(let i=count;i>=1;i--){
+  if(!cavity(i))continue
+  const address=pinName(i),key=pinFavoriteKey(address)
+  if(q){
+   const addressMatches=banks.length?address.toLowerCase().replace(' ','').endsWith(queryPin):String(i)===q
+   if(!addressMatches&&!(pins[i]||'').toLowerCase().includes(q))continue
+  }else if(!favoriteKeys.has(key))continue
+  const button=addEl(list,'button','',()=>{closeMenu();selectPin(i)})
+  addEl(button,'b',unit+' '+address)
+  button.append(pins[i]||(mitsubishiProfiles.has(profile[0])?'Назначение не указано':'Свободно'))
+  favoriteRow(button,key,!q)
+ }
+ for(const i of menuOrder11()){
+  const p=plugs[i],title=connectorTitle9(p)
+  if(p.hidden9||p.hiddenMenu9||!(title+' '+p.name+' '+p.title).toLowerCase().includes(q))continue
+  const button=addEl(list,'button','',()=>{closeMenu();choose(p)})
+  addEl(button,'b',title)
+  addEl(button,'small',p.title)
+  favoriteRow(button,favoriteKey('connector',profile[0],p.name,p.title))
+ }
+ if(!list.children.length)list.textContent='Совпадений нет'
+ sortFavoriteRows(list)
+ restoreList('results:'+queryText)
+}
+function help(){
+ if(page)return bookHelp()
+ if(mitsubishiProfiles.has(profile[0]))return mitsubishiHelp()
+ if(wdsCards.has(profile[0])){
+  panel.hidden=false;search.hidden=true;list.replaceChildren()
+  addEl(list,'b',profile.slice(1,4).join(' · '))
+  addEl(list,'p','Виды по BMW WDS и BMWTeka STA. Коса — гнёзда, ЭБУ — зеркальный вид. 180° меняет ориентацию. Фиксаторы показаны только при наличии данных. Для остальных показаны только номера. Пропуски не означают свободные контакты.')
+  addEl(list,'p',wdsEnds().map(e=>e.name+' · '+e.src).join(' / '))
+  addEl(list,'p',references[profile[0]]).style.overflowWrap='anywhere'
+  list.scrollTop=0;return
+ }
+ panel.hidden=false;search.hidden=true
+ list.innerHTML='<b>'+profile[1]+' · '+profile[2]+'</b><p>'+profile[3]+'</p><p>Источник • '+(references[profile[0]]||'Diagnoz-Avto.ru / avto / shems_info.php?id='+profile[0])+'</p><p>'+(count===88?'X6000 · ряды 1–28, 29–55 и 56–88. По схеме Perfect Power BMW140, с проводов контакт 1 слева вверху, со стороны гнёзд справа. Формы и ориентация датчиков условны, сверяй литые номера.':banks.length?'Сверь маркировку X1 и X2 либо X1.1 и X1.2. На М74 со стороны блока X1 начинается с M4, X2 с A1. На М86 показана схема выводов 21129 с пропусками. Размеры и форма крепежа условны.':count===81?'Вид на гнёзда косы — 1 и 2 вверху слева. На штырях ЭБУ сверху 4 и 5. Справа по умолчанию колодка косы. Бирюзовый выступ — защёлка или ключ по подписи.':count===55?'Колодка косы по схеме RamBase 55 pin. Вывод 1 снизу справа, 55 сверху слева. На ЭБУ вид зеркальный. Справа типовые формы датчиков, проверь буквы и ключ на своём разъёме.':'Только зажигание карбюраторной 2110. Коммутатор №12, распределитель №18 и катушка №19. Показаны номера выводов, не геометрия.')+'</p><p>Справа нажми «Коса ⇄» для вида на ответную часть. Разворот зеркальный, номера сохраняются. Типовые корпуса и ключи могут отличаться. Если положение фиксатора не подтверждено, «Задать защёлку» ставит личную метку в положении косы. Нажатия меняют сторону и убирают её. Метка сохраняется на устройстве для конкретной проводки. Форма зажимов на основном блоке условная.</p><p>Золотая рамка — общая цепь. S — соединение в жгуте. Ветвь сохраняется при переходе между пинами. Сброс очищает выбор.</p><p>Проверяй номер блока и исполнение косы. Покрыты основные цепи двигателя. Не подавай напряжение на контакты для проверки.</p>'
+ list.scrollTop=0
+}
+function goBack(){if(!panel.hidden)closeMenu();else if(reverseState)reverseState.reset();else if(page)return false;else if(current||num||$('.zoom'))clearAll();else return false;return true}
+document.onkeydown=e=>{if(e.key==='Escape')goBack()}
+function ecuMake(c){
+ if(mitsubishiProfiles.has(c[0]))return 'Mitsubishi'
+ return c[4]===88||wdsCards.has(c[0])?'BMW':'ВАЗ'
+}
+function ecuModels(make){
+ if(make==='BMW'){search.hidden=false;search.placeholder='Мотор, кузов, блок, период'}
+ list.replaceChildren()
+ for(const [id,name,ctrl,part,n] of catalog.filter(c=>ecuMake(c)===make)){
+  const button=addEl(list,'button','',()=>activate(id))
+  button.dataset.ecuId=id
+  button.classList.toggle('selected',id===profile[0])
+  addEl(button,'b',name)
+  button.append(ctrl)
+  addEl(button,'br','')
+  addEl(button,'small',part+' · '+(mitsubishiProfiles.has(id)?'3 колодки':n===120||n===80?'2 колодки':n+' конт.'))
+  favoriteRow(button,favoriteKey('ecu',id))
+ }
+ sortFavoriteRows(list)
+ list.scrollTop=0
+}
+function activate(id){
+ $('.shell').className='shell'
+ $('.shell').style.maxWidth=''
+ $('main').classList.remove('linked')
+ if(page||typeof profile==="undefined"||!profile||profile[0]!==id)resetResults()
+ leaveBook()
+ closeMenu();search.value='';list.textContent='';loadData(id);$('main').classList.toggle('wds',wdsCards.has(id));if(count!==88&&!wdsCards.has(id)&&!mitsubishiProfiles.has(id))extend9()
+ $('main').classList.toggle('bmw',count===88)
+ $('main').classList.toggle('mitsubishi',mitsubishiProfiles.has(id))
+ $('#model').textContent=profile[1]+'　⌄'
+ $('#controller').textContent=profile[2]
+ $('main').classList.toggle('simple',count!==81)
+ $('main').classList.toggle('short',count===6)
+ $('main').classList.toggle('multi',!!banks.length)
+ $('main').classList.toggle('fifty',count===55)
+ $('nav').hidden=false
+ $('nav button:first-child').textContent=count===6?'Колодка в косе':banks.length?'Коса':'Колодка ЭБУ в косе'
+ $('nav button:last-child').textContent=count===6?'Коммутатор':'ЭБУ'
+ $('#face').hidden=count!==81&&count!==55&&count!==88&&!mitsubishiProfiles.has(id)
+ $('#heading').textContent=''
+ $('#simpleTitle').hidden=true
+ $('#simpleTitle').textContent=count===6?'Коммутатор · выводы по схеме':'ЭБУ · 55 контактов по номерам'
+ ecu=false;draw();clearAll();setView(false)
+ try{localStorage.setItem('loom',id);if(!booting)localStorage.removeItem('guide')}catch(e){}
+}
+let saved=60
+try{saved=Number(localStorage.getItem('loom'))||60}catch(e){}
+let booting=true;activate(saved);booting=false
+restoreBook()
+

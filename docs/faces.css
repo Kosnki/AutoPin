@@ -1,0 +1,84 @@
+/* Лицевая сторона колодки */
+.bar{gap:.42em}
+.multi .bar{margin-bottom:1vh}
+.multi .bar button{font-size:.87em;padding:.6em .68em}
+.multi .bar nav button{font-size:.9em}
+.multi .viewport,.short .viewport,main:not(.simple) .viewport{padding:2.4vh 0}
+.shell{position:relative}
+.multi .shell{height:41vh;padding:1.55vw 2.15vw}
+.multi .shell:before,.multi .shell:after,.short .shell:before,main:not(.simple) .shell:before{content:'';position:absolute;left:34%;width:32%;bottom:100%;height:2vh;box-sizing:border-box;border:1px solid var(--mint);background:repeating-linear-gradient(90deg,#2c4b50 0,#2c4b50 5px,#52857f 5px,#52857f 7px);border-radius:4px 4px 0 0}
+.multi .shell:after{top:100%;transform:rotate(180deg)}
+.multi.module .shell:before,.multi.module .shell:after,.short.module .shell:before,main.module:not(.simple) .shell:before{left:46%;width:8%;background:#687c8c;border-color:#a6bbc9}
+main:not(.simple) .shell:before{width:26%;left:37%;height:1.8vh}
+.multi .row{gap:.46vw;min-height:0}
+.multi .group{gap:.5vh}
+.multi .row .blank{flex:1;align-self:stretch;border:1px solid transparent}
+.multi .row [data-power]{flex:1.32;border-radius:2px}
+.multi .row button{font-size:1.75vw}
+.multi.split .row button{font-size:1.54vw}
+.multi .row button:only-child{max-width:none;margin:0}
+.multi .row button[data-power]:not(.on){border-bottom:2px solid #8e9ca4}
+.shell .row button{position:relative}
+.module .row button:after,.mate button:after{content:'';position:absolute;left:32%;right:32%;height:2px;background:currentColor;bottom:7%;opacity:.55}
+.module .row button.off:after{display:none}
+.short .bar{justify-content:center}
+.short .shell:before{border-style:dashed;background:#40505f;border-color:#94a9bb}
+.short .bar nav button:last-child{display:block}
+.plug.left{margin-left:2vw}
+.plug.left i{left:auto;right:100%;top:30%;height:40%;width:2.1vw;transform:none;border-radius:4px 0 0 4px}
+.plug button{position:relative}
+.plug.mate{background:linear-gradient(#64788a,#3a4855);border-color:#adbec9}
+.plug.mate i{background:#121c26;box-shadow:none;border-color:#93a9bd}
+.plug.manual i{border-style:dashed;border-color:var(--gold);background:#504639;box-shadow:none}
+.plug.relay{
+ --relay-contact-width:clamp(24px,6.5vh,36px);
+ --relay-contact-length:clamp(46px,12vh,68px);
+ /* Две вертикальные клеммы, горизонтальная и отступы корпуса. */
+ width:calc(2 * var(--relay-contact-length) + var(--relay-contact-width) + 3.7vw + 4px);
+ border-radius:5px;
+}
+.plug.relay > div > button{
+ width:var(--relay-contact-width);
+ height:var(--relay-contact-length);
+}
+.plug.relay > div:last-of-type > button{
+ width:var(--relay-contact-length);
+ height:var(--relay-contact-width);
+}
+.plug.relay > div:nth-of-type(2){width:100%;justify-content:space-between}
+.plug.stud{border-radius:4vw}
+.plug.stud button{border-radius:50%}
+.plug.obd{border-radius:2.6vw 2.6vw .6vw .6vw;padding:1.45vw .9vw}
+.plug.obd div:first-child button{width:2.33vw}
+.plug.obd div:last-child button{width:2.66vw}
+.plug.block,.plug.coil{border-radius:1vw}
+.plug.coil button{width:4.6vw}
+.plug.inject{border-radius:1vw 1vw 2vw 2vw}
+.plug.maf{border-radius:3vw}
+.plug.six{border-radius:1.4vw}
+.plug.dense div button,.plug.dense div span{height:5vh}
+.plug.dense{padding:.92vw}
+.plug.wide div{gap:.31vw}
+.plug.wide button{font-size:.79em}
+aside{gap:1vh;overflow-x:hidden}
+aside small{line-height:1.1}
+.switches{display:flex;justify-content:center;align-items:center;width:100%;gap:.6vw;min-height:8.6vh}
+.switches button{font-size:.82em;padding:.6em .55em}
+.switches .adjust{color:var(--gold);font-size:.77em;white-space:normal}
+.switches .guide{max-width:14vw}
+#mate{color:var(--mint);background:#163235;border-color:#38746c}
+#mate[aria-pressed=true]{color:#eaf1f6;background:#304253;border-color:#829db3}
+.branch{height:7vh;min-height:7vh}
+.branch button{font-size:.92em}
+@media(max-height:340px){.multi .bar button,.multi .bar nav button{font-size:.82em;padding:.56em .46em}aside{gap:.8vh}.switches button{padding:.4em}.plug.dense div button{height:4.8vh}}
+
+aside{padding-bottom:1vh}
+.branch button{font-size:.88em;padding:.22em .55em}
+.branch{height:7.6vh;min-height:7.6vh}
+.switches button{line-height:1.1}
+#mate{white-space:normal;max-width:11vw;line-height:1.05;padding:.42em .45em}
+.plug.round{padding:1.3vw}
+.plug.round button{height:min(4.9vw,9vh);width:min(4.9vw,9vh)}
+.plug.top{margin-top:4.2vh}
+.plug.top i{height:4vh}
+@media(min-aspect-ratio: 21/10){aside>small{font-size:.79em}.plug.dense div button,.plug.dense div span{height:4.6vh}.branch button{font-size:.82em}.plug.round{padding:1.1vw}}

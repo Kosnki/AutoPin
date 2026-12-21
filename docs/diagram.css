@@ -1,0 +1,31 @@
+#tools6{display:flex;gap:.45em;align-items:center;font-size:.86em;flex-shrink:0;margin-bottom:1vh}
+#tools6 button{padding:.42em .72em}
+#tools6 button:last-child{margin-left:auto;color:var(--mint)}
+#stage6{overflow:auto;min-height:0;flex:1;display:flex;background:radial-gradient(#253441 .8px,transparent 1px) 0 0/14px 14px;border-radius:.75em}
+.holder6{position:relative;flex:none;margin:auto}
+.shell6{position:absolute;background:#0b141c;box-shadow:0 0 0 4px #384756,0 0 0 6px #667783,0 5px 12px 5px #0007;border-radius:4px}
+.socket6{box-shadow:0 0 0 6px #334657,0 0 0 9px #72808b;border-radius:7px}
+#cells.physical6{position:absolute;inset:0;display:block;overflow:visible}
+#cells.physical6 button,.vacant6{position:absolute;display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden;padding:0;white-space:nowrap;border:1.6px solid #0a1119;border-radius:5px;line-height:1;box-sizing:border-box;box-shadow:inset 0 0 0 1px #ffffff38}
+#cells.physical6 small{display:none}
+#cells.physical6 .fuse6{background:var(--amp);color:#091725;box-shadow:inset 0 0 0 2px #0003}
+#cells.physical6 .relay6{background:linear-gradient(150deg,#526377,#233040);color:#e2ecf6;border-radius:6px;box-shadow:inset 0 0 0 2px #8193a6}
+#cells.physical6 .pin6{background:#1d2b37;box-shadow:inset 0 0 0 2px #526473;border-radius:6px}
+#cells.physical6 .pin6:not(.lamp6):before{content:'';width:.38em;height:.62em;background:#0a1018;box-shadow:0 0 0 1.4px #cab383;margin-right:.45em;border-radius:1px}
+#cells.physical6 button[aria-pressed=true]{background:var(--mint);color:#092820;box-shadow:inset 0 0 0 2px #fff;z-index:1}
+#cells.physical6 button[aria-pressed=true] b{text-decoration:underline}
+.vacant6{color:#8897a5;background:repeating-linear-gradient(45deg,#16222c,#16222c 3px,#202c37 3px,#202c37 6px);font-size:.87em}
+.latch6,.key6{position:absolute;background:#18564e;border:2px solid var(--mint);border-radius:3px;box-shadow:inset 0 0 0 2px #13332f}
+.latch6.t,.latch6.b{width:32%;height:13px;left:34%}
+.latch6.t{top:-21px}.latch6.b{bottom:-21px}
+.latch6.l,.latch6.r{width:13px;height:31%;top:34%}
+.latch6.l{left:-21px}.latch6.r{right:-21px}
+.manual6{background:#754e1c;border-color:var(--gold)}
+.key6{height:10%;width:9px;background:#a9b8cb;border:0;box-shadow:none}
+.key6.l{left:-15px}.key6.r{right:-15px}
+#grid:has(#tools6) #sections{padding-bottom:.65vh}
+#grid:has(#tools6) #sections button{padding:.4em .65em}
+@media(max-height:350px){#tools6{font-size:.79em}#sections{font-size:.9em}}
+.divider6{position:absolute;left:45%;width:10%;height:90%;top:5%;border-radius:3px;background:#546778;border:2px solid #93a6b6}
+.individual6{box-shadow:none;background:none}.individual6 #cells.physical6 .pin6{border:4px solid #0e151d;border-radius:12px}
+.x116{background:#121c26;border:1px solid #8093a2;color:#b5c5ce;letter-spacing:.1em}

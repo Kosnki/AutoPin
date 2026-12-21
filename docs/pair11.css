@@ -1,0 +1,119 @@
+#cells.pair11{display:flex;flex:1;gap:2%;align-items:stretch;overflow:auto}
+.pair11>div{width:49%;display:flex;flex-direction:column;align-items:center;color:var(--mint);gap:1.6vh}
+.disc11{position:relative;width:min(42vh,23vw);aspect-ratio:1;border:3px solid #728699;border-radius:50%;background:#0b141c;box-shadow:inset 0 0 0 4px #243340}
+.disc11.back11{width:min(36vh,20vw);margin-top:2vh;border-style:dashed}
+.disc11:before,.case11.t:before,.case11.tb:before,.case11.tb:after,.case11.b:after{content:'';position:absolute;top:-1.6vh;left:36%;width:28%;height:1.5vh;border:1px solid var(--mint);background:repeating-linear-gradient(90deg,#2c5958 0 18%,#62cfc1 18% 24%);border-radius:3px}
+.case11.tb:after,.case11.b:after{top:100%}
+#cells .disc11 button{position:absolute;transform:translate(-50%,-50%);padding:0;min-height:0;aspect-ratio:1;border:2px solid #bda673;border-radius:50%;font-size:3.3vh}
+#cells .disc11 button[aria-pressed=true],#cells .row11 button[aria-pressed=true]{background:var(--mint);color:#082125}
+.tabs11,.logic11,.case11{position:relative;width:96%;margin:auto 0;display:grid;gap:1vh}
+.case11{border:3px solid #5b7182;padding:1vh .5vw;border-radius:1.5vh;background:#20313e;margin:2vh auto}
+.keyed11{border-left:6px double var(--mint);width:80%}
+.row11{display:flex;gap:.3vw;align-items:center}
+#cells .row11 button,.row11 i{flex:1;min-height:0;padding:.6vh 0;font-size:3.3vh;line-height:1.05;background:#10202a;border-radius:4px;text-align:center;border-color:#536978}
+#cells .row11 button small{display:block;font-size:2.55vh;color:inherit}
+#cells .row11 button:only-child{display:flex;align-items:center;justify-content:space-evenly;min-height:5.7vh}
+#cells .row11 button:only-child small{font-size:3.1vh;width:54%}
+#cells .row11 button:only-child:before{content:'';width:20%;height:1.6vh;background:linear-gradient(var(--wire,#536978) 35%,var(--stripe,#536978) 35% 65%,var(--wire,#536978) 65%);border-right:2vw solid #c9ab73;outline:1px solid #516777}
+#cells .tabs11 button:only-child{min-height:8vh}
+.row11 i:empty{flex:.25}
+#cells .row11:has(> :nth-child(5)) button small{display:none}
+#cells .row11:has(> :nth-child(5)) button{min-height:9vh;font-size:2.7vh}
+header #controller{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header #model{max-width:38vw;min-width:0;flex-shrink:1}
+header button:not(#model){flex-shrink:0}
+#feedback11{font-size:.87em;padding:.6em}
+#list a{display:block;color:var(--mint);padding:.75em;background:#1d2b37;margin-bottom:.4em;border-radius:.5em}
+@media(max-width:700px),(max-aspect-ratio:19/10){header #controller,header svg{display:none}header #model{flex-shrink:1}}
+#detail p{margin:.35em 0}
+#cells .row11:has(> :nth-child(5)) button small{display:block;font-size:2.1vh;line-height:1}
+#cells .row11:has(> :nth-child(5)) button{min-height:13vh}
+#makes{display:none}
+.picker #makes:not(:empty){display:flex;gap:.45em;padding-bottom:1vh}
+#makes button{padding:.35em 1em}
+#makes button[aria-pressed=true]{color:#10202a;background:var(--mint)}
+.bmw .shell{border-radius:1vw 2vw 2vw 1vw;padding:.8vw;position:relative}
+.bmw .row{gap:.14vw}
+.bmw .row:nth-child(2){width:96%}
+.bmw .row button{font-size:1.55vw;letter-spacing:-.05em}
+.bmw.split .row button{font-size:1.12vw}
+.bmw .row:not(:last-child) button:nth-child(-n+6),.bmw .row:not(:last-child) button:nth-last-child(-n+7){flex:1.36}
+.bmw.module .row:not(:last-child) button{flex:1}
+.bmw.module .row:not(:last-child) button:nth-child(-n+7),.bmw.module .row:not(:last-child) button:nth-last-child(-n+6){flex:1.36}
+.bmw .group{width:100%;min-width:0}
+.bmw .plug button{min-width:0;width:min(4.5vw,10vh)}
+.bmw .plug.wide{width:23vw;padding:1.55vw 1.15vw;border-radius:1.75vw}
+.bmw .plug.wide div{width:100%;gap:.3vw}
+.bmw .plug.wide button{flex:1;font-size:1.36vw}
+.bmw .plug.diamond{--d:min(4.4vw,8vh);padding:calc(var(--d)*.6);gap:0;border-radius:50%}
+.bmw .diamond div{gap:var(--d)}
+.bmw .diamond button{width:var(--d);height:var(--d);border-radius:50%}
+.bmw .plug.diamond.oxygen:after{content:"";position:absolute;right:-.55vw;width:1.25vw;height:1.25vw;top:calc(50% - .625vw);background:var(--mint);clip-path:polygon(0 0,100% 50%,0 100%)}
+.bmw .plug.diamond.oxygen.mate:after{right:auto;left:-.55vw;transform:rotate(180deg)}
+.bmw .plug.bobbin{border-radius:1vw}
+.bmw .bobbin:before,.bmw .bobbin:after{content:"";position:absolute;top:42%;height:16%;width:.65vw;background:var(--mint)}
+.bmw .bobbin:before{right:100%}.bmw .bobbin:after{left:100%}
+.bmw .plug.bridge{border-radius:1vw;padding-top:2.4vw}
+.bmw .bridge:before{content:"";position:absolute;top:0;width:67%;height:1.1vw;border:2px solid var(--mint);border-top:0}
+main.wds section{width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;gap:2vh}
+main.wds aside,main.wds nav,main.wds .shell:before,main.wds .shell:after{display:none!important}
+main.wds .viewport{width:100%;height:49vh;overflow:hidden}
+main.wds .shell{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:.5vw;height:100%;width:100%;overflow:auto;align-content:start;padding:1.3vw}
+main.wds .shell button{padding:0;height:9vh;color:var(--mint);background:#10232b}
+main.wds .shell button[data-empty=true]{color:#98aab6;background:#15202e}
+main.wds .shell button.on{background:#ffbf69;color:#101920}
+main.wds #banks button{font-size:1.5vw;padding:.55em .75em}
+main.wds~footer #info{white-space:normal;overflow:auto;max-height:14vh;font-size:1.42vw}
+.picker input:not([hidden]){width:37vw}
+main.wds #banks{width:100%;align-items:center}main.wds #banks small{white-space:normal;margin-left:auto;max-width:30vw;font-size:1.26vw;text-align:right}
+main.wds.linked section{width:69%;transition:none}
+main.wds.linked aside{display:flex!important;overflow-wrap:anywhere}
+main.wds #banks{gap:.32vw}
+main.wds #banks button{font-size:1.26vw;padding:.55em .45em}
+main.wds #banks span{font-size:1.12vw;color:var(--mint);white-space:nowrap;margin-left:.5vw}
+main.wds.linked #banks small{max-width:13vw;font-size:1.08vw}
+main.wds .shell.physical{display:flex;flex-direction:column;justify-content:center;gap:1vh;height:auto;max-height:47vh;margin:auto;overflow:visible}
+main.wds .physical .pinBand{display:flex;width:100%;gap:.22vw}
+main.wds .physical button{min-width:0;flex:1;font:bold 1.17vw monospace;height:7.7vh;border-radius:.35vw}
+main.wds .physical .pinBand:nth-last-child(3){margin-bottom:2vh}
+main.wds .power96 button.power{flex:1.25}
+main.wds .power96 .power:nth-last-child(4){margin-left:.7vw}
+main.wds .physical.power58{padding-left:12vw}
+.powerGroup{position:absolute;left:1.6vw;top:14%;height:72%;width:9vw;display:grid;grid-template-columns:1fr 1fr;align-content:space-between;gap:.45vw}
+main.wds .power58:after,main.wds .power96:after{content:'';display:block!important;position:absolute;left:100%;top:24%;height:52%;width:1.3vw;border:2px solid var(--mint);border-radius:.5vw}
+main.wds .shell.power58,main.wds .shell.power96{width:94%}
+main.wds aside .plug button{width:min(3.55vw,8vh)}
+main.wds aside .plug button:disabled{opacity:.42}
+main.wds aside .top{border-radius:4vw}
+main.wds aside strong{font-size:1.8vw}
+main.wds .physical,main.wds .physical button{transform:scale(var(--scaleX),var(--scaleY))}
+main.wds .physical.leftLock:after{left:auto;right:100%}
+main.wds .physical.leftLock.power58{padding-left:1.3vw;padding-right:12vw}
+.leftLock .powerGroup{left:auto;right:1.6vw}
+main.wds .power96.leftLock .power:nth-last-child(4){margin:0}
+main.wds .power96.leftLock .power:nth-child(4){margin-right:.7vw}
+main.wds .sixPower .pinBand button:first-child{margin-right:2vw}
+main.wds .round12 .pinBand button,main.wds aside :is(.triangle,.circle,.pedal) button{border-radius:50%}
+main.wds aside .circle{border-radius:50%;padding:2.1vw}
+main.wds aside .pedal div:first-child{margin-left:1.7vw}
+main.wds aside .pedal div:last-child{margin-right:1.7vw}
+main.wds aside .triangle{border-radius:2.3vw}
+main.wds.linked #banks button{font-size:1.15vw;padding:.55em .33em}
+main.wds.linked #banks small{max-width:10vw;font-size:.96vw}
+main.wds aside strong{font-size:1.55vw}
+main.wds aside small{font-size:1.16vw}
+main.wds aside .plug button:disabled{opacity:.55;color:#bbc3cd}
+main.wds aside .plug.bottom{border-radius:.6vw 3vw 3vw .6vw;margin-bottom:1.55vw}
+main.wds aside .plug.bottom.mirrorMate{border-radius:3vw .6vw .6vw 3vw}
+main.wds aside .bottom:after,main.wds aside .triangle:before,main.wds aside .triangle:after,main.wds aside .pedal:before,main.wds aside .pedal:after{content:"";position:absolute;border:.19vw solid var(--mint);border-radius:.25vw;background:#244347}
+main.wds aside .bottom:after{bottom:-1.25vw;left:30%;width:40%;height:1.1vw;border-top-width:.45vw}
+main.wds aside .triangle:before,main.wds aside .triangle:after{width:.42vw;height:48%;top:26%;left:-.57vw}
+main.wds aside .triangle:after{left:auto;right:-.57vw}
+main.wds aside .pedal:before,main.wds aside .pedal:after{width:72%;height:.48vw;left:14%;top:-.62vw}
+main.wds aside .pedal:after{top:auto;bottom:-.62vw}
+main.wds aside .pedal.mirrorMate div:first-child{margin:0 1.7vw 0 0}
+main.wds aside .pedal.mirrorMate div:last-child{margin:0 0 0 1.7vw}
+main.wds aside .plug.longRow{width:24vw;padding:1.2vw .65vw;border-radius:1vw}
+main.wds aside .plug.longRow div{width:100%;gap:.2vw}
+main.wds aside .plug.longRow button{flex:1;min-width:0;padding:0}
+main.wds .shell.approxDde:after{display:none!important}
