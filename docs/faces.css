@@ -99,3 +99,11 @@ aside{padding-bottom:1vh}
 }
 .module .rvr-ecu .ecu-latch,.module .rvr-ecu .ecu-latch:after{border-color:#b9c9d6}
 .rvr-ecu .row button[data-raised]{transform:translateY(-14%)}
+
+.mitsubishi.lancer-x .shell{height:auto;min-height:30vh}
+.lancer-x .lancer-banks{display:flex;align-items:center;gap:.22vw}
+.lancer-x .lancer-pin-bank{flex:1;min-width:0}
+.lancer-x .lancer-power{flex:0 0 17%}
+.mitsubishi.lancer-x .row button{font-size:clamp(6px,.85vw,14px)}
+.mitsubishi.lancer-x .zoom .row button{font-size:clamp(9px,1.4vw,16px)}
+.mitsubishi.lancer-x .lancer-power .row button{height:8vh}
