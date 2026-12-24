@@ -45,6 +45,7 @@ function clearAll(){
 }
 function selectPin(i){
  if(!cavity(i))return
+ if(lancerProfiles.has(profile[0]))return selectLancerPin(i)
  if(banks.length&&!addresses[i].startsWith(banks[bank].name+' ')){
   bank=banks.findIndex(b=>addresses[i].startsWith(b.name+' '));draw()
  }
@@ -65,6 +66,7 @@ function cycle(){
  current=next;key=nextKey;preferred=current;branch=index;render()
 }
 function choose(p,k=''){
+ if(p.sensor)return chooseLancerSensor(p,k)
  if(current!==p)mate=false
  if(preferred!==p)branch=0
  preferred=p;current=p;key=k;others=[]
@@ -90,6 +92,7 @@ const guides={
  ДС:'keyed feet',ДД:'keyed ears',ДК:'keyed oxygen'
 }
 function render(){
+ if(lancerProfiles.has(profile[0]))return renderLancerSensors(lancerProfiles.get(profile[0]))
  if(wdsCards.has(profile[0]))return renderWds()
  let p=current,[n,t]=p&&p.links[key]||[], shared=bus[n]||[]
  $('main').classList.toggle('split',!!(p||num))
@@ -118,7 +121,6 @@ function render(){
  side='<strong>'+(pins[num]?'Цепь жгута':count===88?'Нет данных':banks.length?'Нет цепи':'Свободно')+'</strong><small>Пин '+pinName(num)+' · '+profile[1]+'</small>'
  }
  if(mitsubishiProfiles.has(profile[0])){
-  const lancer=lancerProfiles.get(profile[0])
   const wire=mitsubishiProfiles.get(profile[0]).wires?.[num]
   if(num&&!pins[num]){
    title='Назначение не указано'
@@ -134,15 +136,7 @@ function render(){
    desc=connectorTitle9(p)+' · контакт '+label(p,key)
   }
   if(wire)desc+=' · провод '+wire
-  if(lancer&&num){
-   const address=lancer.addresses.get(num)+'/'+num
-   badge='ЭБУ '+address
-   if(!p){
-    title=pins[num]||'Назначение не подтверждено'
-    desc=address
-    side='<strong>Ответный разъём</strong><small>Связь в предоставленной схеме не указана</small>'
-   }
-  }
+
  }
  $('aside').innerHTML=side
  $('#badge').textContent=badge
