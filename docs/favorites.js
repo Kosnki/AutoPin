@@ -99,7 +99,7 @@ function favoriteEntry([type,scope,name,detail,section,contact]){
 function openLoomFavorite(type,id,name,detail){
  activate(id)
  if(type==='connector'){
-  const plug=plugs.find(p=>p.name===name&&p.title===detail)
+  const plug=plugs.find(p=>p.name===name&&(p.title===detail||p.sensor?.legacyTitles?.includes(detail)))
   if(plug)choose(plug)
  }else if(type==='pin'){
   for(let i=1;i<=count;i++){

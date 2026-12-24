@@ -107,3 +107,35 @@ aside{padding-bottom:1vh}
 .mitsubishi.lancer-x .row button{font-size:clamp(6px,.85vw,14px)}
 .mitsubishi.lancer-x .zoom .row button{font-size:clamp(9px,1.4vw,16px)}
 .mitsubishi.lancer-x .lancer-power .row button{height:8vh}
+
+.lancer-x aside{gap:clamp(3px,.9vh,10px)}
+.lancer-x aside strong{line-height:1.05}
+.sensor-branches{box-sizing:border-box;width:100%;min-width:0;padding:.35em;color:var(--text,#e3edf3);background:#1b2b38;border:1px solid #536a7c;border-radius:.5em;font:inherit;font-size:.86em}
+.sensor-condition{color:var(--gold)}
+.lancer-x aside .lancer-sensor{position:relative;box-sizing:border-box;width:max-content;max-width:95%;padding:clamp(4px,.75vw,12px);border:2px solid #718a9a;border-radius:5px;background:#132431;box-shadow:inset 0 0 0 2px #293e4c;margin:.35em 0;gap:3px}
+.lancer-x aside .lancer-sensor>div{justify-content:center;gap:3px}
+.lancer-x aside .lancer-sensor button{min-width:0;min-height:0;width:clamp(14px,3vw,42px);height:clamp(12px,4.6vh,36px);font-size:clamp(8px,1.15vw,15px);padding:0}
+.lancer-x aside .lancer-sensor button:disabled{opacity:.42}
+.lancer-x aside :is(.sensor-hall3_hood,.sensor-hall3_flat,.sensor-temp2,.sensor-oval2,.sensor-map3_oval,.sensor-maf4,.sensor-maf5,.sensor-maf5_n13,.sensor-throttle6,.sensor-oxygen4_round,.sensor-coil3,.sensor-battery4){border-radius:1.2em}
+.lancer-x aside :is(.sensor-temp2_diamond,.sensor-map4_shroud,.sensor-diesel3_rect,.sensor-diesel6_2rows){border-radius:.85em .85em .2em .2em}
+.lancer-x aside .sensor-temp2_diamond{transform:none;clip-path:polygon(0 26%,18% 0,82% 0,100% 26%,100% 74%,82% 100%,18% 100%,0 74%)}
+.lancer-x aside :is(.sensor-inj2_old,.sensor-inj2_clip,.sensor-diesel2){border-radius:.35em .35em .85em .85em}
+.lancer-x aside :is(.sensor-internal2,.sensor-internal3){border-style:dashed;box-shadow:none}
+.lancer-x aside :is(.sensor-knock2_shroud,.sensor-map4_shroud,.sensor-oval2){box-shadow:inset 0 0 0 2px #293e4c,inset 0 0 0 4px #0f1c27}
+.lancer-x aside :is(.sensor-hall3_hood,.sensor-hall3_flat,.sensor-oxygen4_round) button{border-radius:50%}
+.lancer-x aside .sensor-hall3_hood:before{content:'';position:absolute;bottom:100%;left:30%;width:40%;height:.55em;background:#516d7d;clip-path:polygon(15% 0,85% 0,100% 100%,0 100%)}
+.lancer-x aside :is(.sensor-hall3_flat,.sensor-temp2,.sensor-inj2_old,.sensor-map3_rect,.sensor-maf4,.sensor-oxygen4_cross,.sensor-egr6):after{content:'';position:absolute;top:35%;left:-.28em;right:-.28em;height:30%;border-left:.25em solid #718a9a;border-right:.25em solid #718a9a;pointer-events:none}
+.lancer-x aside :is(.sensor-hall3_hood,.sensor-oval2,.sensor-pedal6,.sensor-oxygen4_cross,.sensor-diesel4_2rows,.sensor-speed3):after{content:'';position:absolute;top:100%;left:42%;width:16%;height:.2em;border:0;background:#718a9a}
+.lancer-x aside .sensor-inj2_clip:after{content:'';position:absolute;top:100%;left:15%;width:70%;height:.22em;border-inline:.22em solid #718a9a}
+.lancer-x aside :is(.sensor-oxygen4_square,.sensor-map3_rect,.sensor-map3_oval,.sensor-throttle6,.sensor-coil3,.sensor-coil4):before{content:'';position:absolute;bottom:100%;left:calc(50% - .24em);width:.48em;height:.32em;background:#718a9a;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.lancer-x aside .lancer-sensor>.sensor-tab{position:absolute;z-index:1;left:var(--tab-x);bottom:100%;transform:translateX(-50%);width:29%;height:.42em;border:1px solid var(--mint);border-radius:.16em .16em 0 0;background:#225650;pointer-events:none}
+.lancer-x aside .sensor-mate>.sensor-tab{background:#152c32}
+.lancer-x aside .sensor-inj2_clip>.sensor-tab{border-bottom:0;background:#132431}
+.sensor-contact-list{display:grid;gap:3px;width:100%;text-align:left}
+.sensor-contact-list div{display:grid;grid-template-columns:2em 1fr;gap:.45em;align-items:center;font-size:.85em}
+.sensor-contact-list button{min-height:0;padding:.2em}
+.sensor-orientation .guide{font-size:.77em}
+.sensor-more{width:100%;font-size:.8em;text-align:left;color:#c5d6e2}
+.sensor-more a{display:inline-block;margin:0 .7em .25em 0;color:var(--mint)}
+.sensor-more summary{cursor:pointer}
+.sensor-more p{margin:.35em 0}
