@@ -118,6 +118,7 @@ function render(){
  side='<strong>'+(pins[num]?'Цепь жгута':count===88?'Нет данных':banks.length?'Нет цепи':'Свободно')+'</strong><small>Пин '+pinName(num)+' · '+profile[1]+'</small>'
  }
  if(mitsubishiProfiles.has(profile[0])){
+  const lancer=lancerProfiles.get(profile[0])
   const wire=mitsubishiProfiles.get(profile[0]).wires?.[num]
   if(num&&!pins[num]){
    title='Назначение не указано'
@@ -133,6 +134,15 @@ function render(){
    desc=connectorTitle9(p)+' · контакт '+label(p,key)
   }
   if(wire)desc+=' · провод '+wire
+  if(lancer&&num){
+   const address=lancer.addresses.get(num)+'/'+num
+   badge='ЭБУ '+address
+   if(!p){
+    title=pins[num]||'Назначение не подтверждено'
+    desc=address
+    side='<strong>Ответный разъём</strong><small>Связь в предоставленной схеме не указана</small>'
+   }
+  }
  }
  $('aside').innerHTML=side
  $('#badge').textContent=badge
@@ -165,7 +175,11 @@ function filterList(){
  // Только связи, заново созданные loadData для активного исполнения.
  if(panel.classList.contains('picker')){
   const norm=s=>s.toLowerCase().replace(/[.\s]/g,'')
-  for(const el of list.children)el.hidden=!search.value.trim().split(/\s+/).every(v=>norm(el.firstElementChild.textContent).includes(norm(v)))
+  for(const el of list.children){
+   const entry=el.firstElementChild
+   const keyword=lancerProfiles.has(Number(entry.dataset.ecuId))?' Lancer 10':''
+   el.hidden=!search.value.trim().split(/\s+/).every(v=>norm(entry.textContent+keyword).includes(norm(v)))
+  }
   list.scrollTop=0;return
  }
  if(wdsCards.has(profile[0]))return wdsSearch()
@@ -176,7 +190,9 @@ function filterList(){
   if(!cavity(i))continue
   const address=pinName(i),key=pinFavoriteKey(address)
   if(q){
-   const addressMatches=banks.length?address.toLowerCase().replace(' ','').endsWith(queryPin):String(i)===q
+   const lancerAddress=lancerProfiles.get(profile[0])?.addresses.get(i)
+   const addressMatches=banks.length?address.toLowerCase().replace(' ','').endsWith(queryPin):
+    String(i)===q||(lancerAddress?.toLowerCase()+'/'+i)===queryPin
    if(!addressMatches&&!(pins[i]||'').toLowerCase().includes(q))continue
   }else if(!favoriteKeys.has(key))continue
   const button=addEl(list,'button','',()=>{closeMenu();selectPin(i)})
@@ -218,7 +234,7 @@ function ecuMake(c){
  return c[4]===88||wdsCards.has(c[0])?'BMW':'ВАЗ'
 }
 function ecuModels(make){
- if(make==='BMW'){search.hidden=false;search.placeholder='Мотор, кузов, блок, период'}
+ if(make==='BMW'||make==='Mitsubishi'){search.hidden=false;search.placeholder='Мотор, кузов, блок, период'}
  list.replaceChildren()
  for(const [id,name,ctrl,part,n] of catalog.filter(c=>ecuMake(c)===make)){
   const button=addEl(list,'button','',()=>activate(id))
@@ -227,7 +243,7 @@ function ecuModels(make){
   addEl(button,'b',name)
   button.append(ctrl)
   addEl(button,'br','')
-  addEl(button,'small',part+' · '+(mitsubishiProfiles.has(id)?'3 колодки':n===120||n===80?'2 колодки':n+' конт.'))
+  addEl(button,'small',part+' · '+(lancerProfiles.has(id)?n+' позиций':mitsubishiProfiles.has(id)?'3 колодки':n===120||n===80?'2 колодки':n+' конт.'))
   favoriteRow(button,favoriteKey('ecu',id))
  }
  sortFavoriteRows(list)
@@ -242,6 +258,9 @@ function activate(id){
  closeMenu();search.value='';list.textContent='';loadData(id);$('main').classList.toggle('wds',wdsCards.has(id));if(count!==88&&!wdsCards.has(id)&&!mitsubishiProfiles.has(id))extend9()
  $('main').classList.toggle('bmw',count===88)
  $('main').classList.toggle('mitsubishi',mitsubishiProfiles.has(id))
+ const isLancer=lancerProfiles.has(profile[0])
+ $('main').classList.toggle('lancer-x',isLancer)
+ if(!booting)rememberMake(ecuMake(profile))
  $('#model').textContent=profile[1]+'　⌄'
  $('#controller').textContent=profile[2]
  $('main').classList.toggle('simple',count!==81)

@@ -94,6 +94,8 @@ catalog.push(
 const rvrRaisedPins=[14,15,16,25,26,62,71,72]
 
 function drawMitsubishi(){
+ const lancer=lancerProfiles.get(profile[0])
+ if(lancer)return drawLancer(lancer)
  $('#banks').replaceChildren()
  const rvr=profile[0]===312467
  const groups=ecu?mitsubishiRows:[...mitsubishiRows].reverse()
@@ -109,6 +111,7 @@ function drawMitsubishi(){
 }
 
 function loadMitsubishi(id){
+ if(lancerProfiles.has(id))return loadLancer(id)
  pins={...mitsubishiProfiles.get(id).pins}
  if(id===312467)loadRvrConnectors()
  else loadEvoConnectors()
@@ -123,6 +126,8 @@ function mitsubishiPlug(name,title,layout,links,guide='top'){
 }
 
 function mitsubishiHelp(){
+ const lancer=lancerProfiles.get(profile[0])
+ if(lancer)return lancerHelp(lancer)
  const data=mitsubishiProfiles.get(profile[0])
  panel.hidden=false
  search.hidden=true

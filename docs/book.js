@@ -1,53 +1,76 @@
-let page=null,category=0,part='',blockMake='ВАЗ'
+let page=null,category=0,part='',selectedMake=''
 const shelf=[null,[...families,...gazNextBlocks],misc,null,instrumentPanels]
-const titles=['Косы ЭБУ','Монтажные блоки','Прочее','Избранное','Приборные панели']
+const carSections=[[0,'ЭБУ'],[1,'Монтажный блок'],[instrumentCategory,'Приборная панель']]
+try{selectedMake=localStorage.getItem('autopin:make')||''}catch(e){}
+const noCarData='Информация отсутствует, но вы можете запросить добавление нужной распиновки через обратную связь.'
 function addEl(parent,tag,value,click){
  const e=document.createElement(tag);e.textContent=value
  if(click)e.onclick=click
  parent.appendChild(e);return e
 }
-function models(tab=category,make=tab===1?blockMake:ecuMake(profile)){
+function bookMake(item){
+ if(gazNextBlocks.includes(item))return 'ГАЗ'
+ return /^ИЖ(?:\s|$)/.test(item.name)?'ИЖ':'ВАЗ'
+}
+function carMakes(){
+ const brands=new Set([...catalog.map(ecuMake),...shelf[1].map(bookMake),...instrumentPanels.map(bookMake)])
+ return [...brands].sort((a,b)=>Number(/^[A-Z]/i.test(a))-Number(/^[A-Z]/i.test(b))||a.localeCompare(b,'ru'))
+}
+function rememberMake(make){
+ selectedMake=make
+ try{localStorage.setItem('autopin:make',make)}catch(e){}
+}
+function emptyCarList(){
+ addEl(list,'p',noCarData).className='car-empty'
+ addEl(list,'button','Обратная связь',feedback11)
+}
+function models(tab=category,make=selectedMake,pickMake=false){
  saveList()
- const makes=$('#makes')
- makes.textContent=''
+ const makes=$('#makes'),tabs=$('#tabs')
+ makes.replaceChildren()
+ tabs.replaceChildren()
+ list.replaceChildren()
  panel.hidden=false;panel.classList.add('picker')
  search.blur();search.value='';search.hidden=true
  $('#heading').textContent='Выбор схемы'
- const tabs=$('#tabs');tabs.textContent=''
- // Номера разделов сохраняются в избранном и в последней открытой схеме.
- for(const i of [0,1,instrumentCategory,2,3])addEl(tabs,'button',titles[i],()=>models(i)).setAttribute('aria-pressed',i===tab)
+ const car=tab!==2&&tab!==3
+ if(make&&make!==selectedMake)rememberMake(make)
+ addEl(tabs,'button',selectedMake||'Автомобиль',()=>models(car?tab:0,selectedMake,true)).setAttribute('aria-pressed',car)
+ addEl(tabs,'button','Прочее',()=>models(2)).setAttribute('aria-pressed',tab===2)
+ addEl(tabs,'button','Избранное',()=>models(3)).setAttribute('aria-pressed',tab===3)
+ if(car&&(pickMake||!selectedMake)){
+  for(const name of carMakes())addEl(list,'button',name,()=>models(0,name))
+  return restoreList('makes')
+ }
+ if(car)for(const [id,title] of carSections)
+  addEl(makes,'button',title,()=>models(id,selectedMake)).setAttribute('aria-pressed',id===tab)
  if(!tab){
-  ecuModels(make)
-  for(const name of ['ВАЗ','BMW','Mitsubishi'])addEl(makes,'button',name,()=>models(0,name)).setAttribute('aria-pressed',name===make)
-
-  return restoreList('models0'+make)
+  ecuModels(selectedMake)
+  if(!list.children.length)emptyCarList()
+  return restoreList('models0'+selectedMake)
  }
  if(tab===3){
   showFavorites()
   return restoreList('favorites')
  }
- list.textContent=''
  let items=shelf[tab].map((item,i)=>[item,i])
- if(tab===1){
-  blockMake=make
-  for(const name of ['ВАЗ','ГАЗ'])addEl(makes,'button',name,()=>models(1,name)).setAttribute('aria-pressed',name===make)
-  items=items.filter(([,i])=>(i<families.length)===(make==='ВАЗ'))
- }
+ if(tab===1){const [spec]=items.splice(specIndex,1);items.splice(4,0,spec)}
+ if(car)items=items.filter(([item])=>bookMake(item)===selectedMake)
  if(tab===instrumentCategory)items.sort(([a],[b])=>a.name.localeCompare(b.name,'ru',{numeric:true}))
  items.forEach(([item,i])=>{
- const b=addEl(list,'button','',()=>openBook(tab,i))
- b.dataset.profile=i
- if(item===page)b.className='selected'
- addEl(b,'b',item.name)
- addEl(b,'span',item.version)
- addEl(b,'br','')
- addEl(b,'small',item.kind||(samaraPins.has(item)?'↻ Оборот · '+Object.keys(samaraPins.get(item)).length+' позиций · цвета проводов':backs.has(item)?'↻ Оборот · связи с выводами':Object.keys(item.groups).length>1?'Защита и часть выводов колодок':'Без выводов колодок'))
- favoriteRow(b,bookFavoriteKey(tab,item))
+  const b=addEl(list,'button','',()=>openBook(tab,i))
+  b.dataset.profile=i
+  if(item===page)b.className='selected'
+  addEl(b,'b',item.name)
+  addEl(b,'span',item.version)
+  addEl(b,'br','')
+  addEl(b,'small',item.kind||(samaraPins.has(item)?'↻ Оборот · '+Object.keys(samaraPins.get(item)).length+' позиций · цвета проводов':backs.has(item)?'↻ Оборот · связи с выводами':Object.keys(item.groups).length>1?'Защита и часть выводов колодок':'Без выводов колодок'))
+  favoriteRow(b,bookFavoriteKey(tab,item))
  })
  if(tab===2)list.prepend(list.children[misc.indexOf(adapter9)])
- if(tab===1&&make==='ВАЗ')list.insertBefore(list.children[specIndex],list.children[4])
+ if(car&&!items.length)emptyCarList()
  sortFavoriteRows(list)
- restoreList('models'+tab+(tab===1?make:''))
+ restoreList('models'+tab+(car?selectedMake:''))
 }
 function leaveBook(){
  reverseState=null;page=null;category=0
@@ -65,7 +88,7 @@ function openBook(tab,i,groupName,selected){
  if(page!==shelf[tab][i])resetResults()
  closeMenu()
  viewState.portrait=viewState.mirror=viewState.large=viewState.list=false;category=tab;page=shelf[tab][i]
- if(tab===1)blockMake=i<families.length?'ВАЗ':'ГАЗ'
+ if(tab===1||tab===instrumentCategory)rememberMake(bookMake(page))
  document.body.classList.add('reading')
  $('#book').hidden=false
  $('#model').textContent=page.name+'　⌄'

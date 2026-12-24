@@ -1,6 +1,8 @@
 // Вид со стороны стыка. Адреса, отсутствующие на чертеже, не становятся гнёздами.
 let mate=false
 function cavity(i){
+ const lancer=lancerProfiles.get(profile[0])
+ if(lancer)return lancer.addresses.has(i)
  if(mitsubishiProfiles.has(profile[0]))return mitsubishiConnectorPins.has(i)
  if(profile[0]!==86)return true
  const [x,a]=addresses[i].split(' '),c=a[0],r=Number(a[1])
