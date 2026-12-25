@@ -1,6 +1,7 @@
 const $=q=>document.querySelector(q), panel=$('#panel'),search=$('input'),list=$('#list')
 let preferred=null,branch=0,ecu=false,num=0,current=null,key='',others=[],index=0
 function draw(){
+ if(volvoProfiles.has(profile[0]))return drawVolvo()
  if(wdsCards.has(profile[0]))return drawWds()
  if(mitsubishiProfiles.has(profile[0]))return drawMitsubishi()
  const rows=[[81,63],[62,44],[43,25],[24,6]].map(([a,b])=>Array.from({length:a-b+1},(_,i)=>a-i))
@@ -62,7 +63,7 @@ function selectPin(i){
 function cycle(){
  index=(index+1)%others.length
  const [next,nextKey]=others[index]
- if(next!==current&&mitsubishiProfiles.has(profile[0]))mate=false
+ if(next!==current&&(mitsubishiProfiles.has(profile[0])||volvoProfiles.has(profile[0])))mate=false
  current=next;key=nextKey;preferred=current;branch=index;render()
 }
 function choose(p,k=''){
@@ -92,6 +93,7 @@ const guides={
  ДС:'keyed feet',ДД:'keyed ears',ДК:'keyed oxygen'
 }
 function render(){
+ if(volvoProfiles.has(profile[0]))return renderVolvo()
  if(lancerProfiles.has(profile[0]))return renderLancerSensors(lancerProfiles.get(profile[0]))
  if(wdsCards.has(profile[0]))return renderWds()
  let p=current,[n,t]=p&&p.links[key]||[], shared=bus[n]||[]
@@ -189,13 +191,13 @@ function filterList(){
   const address=pinName(i),key=pinFavoriteKey(address)
   if(q){
    const lancerAddress=lancerProfiles.get(profile[0])?.addresses.get(i)
-   const addressMatches=banks.length?address.toLowerCase().replace(' ','').endsWith(queryPin):
+   const addressMatches=volvoProfiles.has(profile[0])?(address.toLowerCase()===queryPin||String(i>70?i-70:i)===queryPin):banks.length?address.toLowerCase().replace(' ','').endsWith(queryPin):
     String(i)===q||(lancerAddress?.toLowerCase()+'/'+i)===queryPin
    if(!addressMatches&&!(pins[i]||'').toLowerCase().includes(q))continue
   }else if(!favoriteKeys.has(key))continue
   const button=addEl(list,'button','',()=>{closeMenu();selectPin(i)})
   addEl(button,'b',unit+' '+address)
-  button.append(pins[i]||(mitsubishiProfiles.has(profile[0])?'Назначение не указано':'Свободно'))
+  button.append(pins[i]||((mitsubishiProfiles.has(profile[0])||volvoProfiles.has(profile[0]))?'Назначение не указано':'Свободно'))
   favoriteRow(button,key,!q)
  }
  for(const i of menuOrder11()){
@@ -212,6 +214,7 @@ function filterList(){
 }
 function help(){
  if(page)return bookHelp()
+ if(volvoProfiles.has(profile[0]))return volvoHelp()
  if(mitsubishiProfiles.has(profile[0]))return mitsubishiHelp()
  if(wdsCards.has(profile[0])){
   panel.hidden=false;search.hidden=true;list.replaceChildren()
@@ -228,11 +231,12 @@ function help(){
 function goBack(){if(!panel.hidden)closeMenu();else if(reverseState)reverseState.reset();else if(page)return false;else if(current||num||$('.zoom'))clearAll();else return false;return true}
 document.onkeydown=e=>{if(e.key==='Escape')goBack()}
 function ecuMake(c){
+ if(volvoProfiles.has(c[0]))return 'Volvo'
  if(mitsubishiProfiles.has(c[0]))return 'Mitsubishi'
  return c[4]===88||wdsCards.has(c[0])?'BMW':'ВАЗ'
 }
 function ecuModels(make){
- if(make==='BMW'||make==='Mitsubishi'){search.hidden=false;search.placeholder='Мотор, кузов, блок, период'}
+ if(make==='BMW'||make==='Mitsubishi'||make==='Volvo'){search.hidden=false;search.placeholder='Мотор, кузов, блок, период'}
  list.replaceChildren()
  for(const [id,name,ctrl,part,n] of catalog.filter(c=>ecuMake(c)===make)){
   const button=addEl(list,'button','',()=>activate(id))
@@ -253,9 +257,10 @@ function activate(id){
  $('main').classList.remove('linked')
  if(page||typeof profile==="undefined"||!profile||profile[0]!==id)resetResults()
  leaveBook()
- closeMenu();search.value='';list.textContent='';loadData(id);$('main').classList.toggle('wds',wdsCards.has(id));if(count!==88&&!wdsCards.has(id)&&!mitsubishiProfiles.has(id))extend9()
+ closeMenu();search.value='';list.textContent='';loadData(id);$('main').classList.toggle('wds',wdsCards.has(id));if(count!==88&&!wdsCards.has(id)&&!mitsubishiProfiles.has(id)&&!volvoProfiles.has(id))extend9()
  $('main').classList.toggle('bmw',count===88)
  $('main').classList.toggle('mitsubishi',mitsubishiProfiles.has(id))
+ $('main').classList.toggle('volvo',volvoProfiles.has(id))
  const isLancer=lancerProfiles.has(profile[0])
  $('main').classList.toggle('lancer-x',isLancer)
  if(!booting)rememberMake(ecuMake(profile))
@@ -265,7 +270,7 @@ function activate(id){
  $('main').classList.toggle('short',count===6)
  $('main').classList.toggle('multi',!!banks.length)
  $('main').classList.toggle('fifty',count===55)
- $('nav').hidden=false
+ $('nav').hidden=volvoProfiles.has(id)
  $('nav button:first-child').textContent=count===6?'Колодка в косе':banks.length?'Коса':'Колодка ЭБУ в косе'
  $('nav button:last-child').textContent=count===6?'Коммутатор':'ЭБУ'
  $('#face').hidden=count!==81&&count!==55&&count!==88&&!mitsubishiProfiles.has(id)
@@ -279,3 +284,4 @@ let saved=60
 try{saved=Number(localStorage.getItem('loom'))||60}catch(e){}
 let booting=true;activate(saved);booting=false
 restoreBook()
+
