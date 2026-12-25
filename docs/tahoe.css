@@ -1,0 +1,52 @@
+.tahoe #banks{display:block;text-align:center;line-height:1.05;font-size:.86em}
+.tahoe-guide{color:var(--mint)}
+.tahoe .bar{margin-bottom:1vh}
+.tahoe .shell.tahoe-shell{display:flex;align-items:stretch;gap:1%;height:auto;min-height:0;padding:1%;border:0;background:none;box-shadow:none}
+.tahoe .tahoe-bank{flex:1;min-width:0;padding:.25em .5em .35em;border:2px solid #718695;border-radius:.9em;background:linear-gradient(#2b3c4b,#1a2934);display:flex;flex-direction:column;justify-content:center;box-shadow:inset 0 0 0 2px #122029}
+.tahoe .tahoe-bank.b2{background:linear-gradient(#445664,#253342)}
+.tahoe .tahoe-bank-label{display:block;text-align:center;margin:0 0 .25em;color:#d0dde6}
+.tahoe .tahoe-body{display:flex;align-items:center;gap:2%;position:relative;padding:.4em .15em}
+.tahoe .tahoe-grid{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:2px;row-gap:2px;flex:1;min-width:0;padding:.25em 0}
+.tahoe .tahoe-grid button{padding:0;min-width:0;height:clamp(15px,6.1vh,38px);border-radius:3px;background:#0f2027;color:#9cf4df;border:1px solid #41756f;font:bold clamp(7px,.92vw,13px) monospace;line-height:1}
+.tahoe .tahoe-grid button.tahoe-power{height:100%;border-width:2px}
+.tahoe .tahoe-grid button.off{background:#17212b;border-color:#374655;color:#8495a5}
+.tahoe .tahoe-grid button.on{background:var(--gold);color:#241706;border-color:#ffe1ad}
+.tahoe .tahoe-lever{width:7%;min-width:8px;align-self:stretch;border:2px solid #6be4cf;border-radius:4px;background:repeating-linear-gradient(0deg,#294b50 0,#294b50 20%,#6dbcae 21%,#6dbcae 27%)}
+.tahoe.module .tahoe-bank{background:linear-gradient(#697984,#36424d)}
+.tahoe .zoom .shell{width:max(155%,900px)}
+.tahoe .zoom .tahoe-grid button{font-size:clamp(10px,1.35vw,15px)}
+.tahoe .tahoe-sensor{position:relative;max-width:96%;padding:.55em;margin-top:.4em;gap:3px;border-radius:.55em}
+.tahoe .tahoe-sensor>div{width:100%;justify-content:center;gap:3px}
+.tahoe .tahoe-sensor button,.tahoe .tahoe-empty{width:clamp(18px,3.8vw,42px);height:clamp(17px,5.9vh,38px);min-height:0!important;padding:0;font: bold clamp(10px,1.1vw,15px) monospace}
+.tahoe .tahoe-empty{display:block;background:none;border:0}
+.tahoe .tahoe-oval{border-radius:1.7em}
+.tahoe .tahoe-rounded{border-radius:1em}
+.tahoe .tahoe-vertical{border-radius:1em .9em .7em .7em}
+.tahoe .tahoe-round{border-radius:50%;padding:.55em .28em}
+.tahoe .tahoe-asym{border-radius:1.6em .55em .45em 1.6em}
+.tahoe .tahoe-keyed{border-radius:.7em;border-inline:4px solid #718695}
+.tahoe .tahoe-numbers{background:none;box-shadow:none;border:1px dashed #607282}
+.tahoe .tahoe-tab.top{height:.42em;width:40%;left:50%;bottom:100%;max-width:none;transform:translateX(-50%)}
+.tahoe .tahoe-tab.right,.tahoe .tahoe-tab.left{height:55%;width:.5em;max-width:none;top:22%;bottom:auto;transform:none;border-radius:3px}
+.tahoe .tahoe-tab.right{left:100%}.tahoe .tahoe-tab.left{left:auto;right:100%}
+.tahoe .tahoe-fpcm{padding:.35em;max-width:100%;border-radius:.4em}
+.tahoe .tahoe-fpcm>div{gap:1px}
+.tahoe .tahoe-fpcm button,.tahoe .tahoe-fpcm .tahoe-empty{width:clamp(7px,1.37vw,21px);height:clamp(14px,4.2vh,29px);font-size:clamp(6px,.8vw,12px);border-radius:2px}
+.tahoe .tahoe-fpcm button.tahoe-large{border-width:2px}
+.tahoe .tahoe-obd{border-radius:.4em .4em 1.1em 1.1em;padding:.35em;max-width:100%}
+.tahoe .tahoe-obd button{width:clamp(12px,2.4vw,27px);font-size:clamp(8px,1vw,12px)}
+.tahoe aside{gap:clamp(2px,1vh,8px)}
+.tahoe aside .switches{gap:.3em;flex-wrap:wrap;justify-content:center}
+.tahoe aside .switches small{font-size:.72em;line-height:1.2}
+.tahoe .tahoe-ref{color:var(--mint);font-size:.72em}
+.tahoe .tahoe-warning{color:var(--gold);font-size:.72em}
+.tahoe section{transition:none}
+@media(max-width:1000px){
+ .tahoe .shell.tahoe-shell{flex-direction:column;gap:.22em;padding:0 .2em;width:100%;max-width:760px;margin:auto}
+ .tahoe .tahoe-bank{padding:.2em .5em}
+ .tahoe .tahoe-body{padding:0 .1em}
+ .tahoe .tahoe-grid{padding:0;gap:1px}
+ .tahoe .tahoe-grid button{height:clamp(13px,3.9vh,23px);font-size:clamp(8px,1.2vw,14px)}
+ .tahoe .tahoe-bank-label{font-size:.72em;margin-bottom:.1em}
+ .tahoe .zoom .shell{width:max(155%,900px);max-width:none}
+}
