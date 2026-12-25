@@ -1,0 +1,23 @@
+.audi #banks{display:block;color:var(--gold);line-height:1.15;text-align:center}
+.audi .bar{margin-bottom:1vh}
+.audi .shell.audi-shell{display:flex;align-items:stretch;gap:1%;height:auto;min-height:23vh;padding:1%;border:2px solid #718695;border-radius:.9em}
+.audi .audi-bank{min-width:0;position:relative;border:1px solid #879eb1;border-radius:.65vw;padding:.55vw;background:linear-gradient(#2b3c4b,#1a2934)}
+.audi .audi-bank-title{display:block;text-align:center;margin-bottom:1vh;color:#d0dde6}
+.audi .audi-bank-body{display:flex;gap:3px;align-items:stretch}
+.audi .audi-grid{display:grid;min-width:0;gap:2px;row-gap:3px;align-content:stretch}
+.audi .audi-grid button,.audi .audi-empty{padding:0;min-width:0;height:clamp(17px,5vh,38px);border-radius:4px;background:#0f2027;color:#9cf4df;border:1px solid #41756f;font:bold clamp(8px,1.05vw,15px) monospace}
+.audi .audi-n96{flex-wrap:wrap;justify-content:center}.audi .audi-n96 .audi-bank{flex:0 0 30%!important;max-width:38%}.audi .audi-n96 .audi-grid button{height:clamp(15px,3.8vh,29px)}
+.audi .audi-grid button.audi-power{border-width:1.5px}
+.audi .audi-empty{background:none;border:none}
+.audi .audi-grid button.off{background:#17212b;border-color:#374655;color:#8495a5}
+.audi .audi-grid button.on{background:var(--gold);color:#241706;border-color:#ffe1ad}
+.audi .audi-lever{position:absolute;width:3px;height:40%;top:40%;border-radius:2px;border:1px solid var(--mint);background:#294b50}.audi .audi-lever.left{left:-3px}.audi .audi-lever.right{right:-3px}
+.audi .zoom .shell{width:max(155%,800px)}
+.audi .zoom .audi-grid button{font-size:clamp(11px,1.5vw,16px)}
+.audi .audi-sensor{position:relative;padding:.6em;max-width:95%;border-radius:.5em;gap:3px;margin-top:.35em}
+.audi .audi-sensor>div{width:100%;gap:3px;justify-content:center}
+.audi .audi-sensor button{min-width:0;flex-shrink:1;width:clamp(15px,3vw,40px);height:clamp(18px,5.4vh,40px);min-height:0!important;font-size:clamp(9px,1.2vw,16px);padding:0}
+.audi .audi-oval{border-radius:1.4em}.audi .audi-compact{border-radius:.6em;border-inline:4px solid #728596}.audi .audi-wide{border-radius:.3em;padding-top:.8em}.audi .audi-square{border-radius:.2em;border-inline:4px solid #728596}
+.audi .audi-numbers{background:none;box-shadow:none;border:1px dashed #607282}.audi .audi-numbers button{width:auto;min-width:22px;padding:0 3px}
+.audi .audi-latch{position:absolute;border:1px solid var(--mint);background:#294b50;border-radius:.25em .25em 0 0}.audi .audi-latch.top{width:37%;height:.5em;bottom:100%;left:31.5%}.audi .audi-latch.right,.audi .audi-latch.left{width:.5em;height:40%;top:30%}.audi .audi-latch.right{left:100%}.audi .audi-latch.left{right:100%}
+.audi aside{gap:clamp(2px,1vh,8px)}.audi aside .switches{gap:.3em;flex-wrap:wrap;justify-content:center}.audi aside .switches small{font-size:.7em;line-height:1.2}.audi .audi-ref{color:var(--mint);font-size:.72em}.audi section{transition:none}
