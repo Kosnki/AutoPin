@@ -135,9 +135,9 @@ function render(){
   }else if(p&&key&&typeof n==='string'&&!shared.length){
    desc=connectorTitle9(p)+' · контакт '+label(p,key)
   }
-  if(p?.rvrMpi&&!p.mpiReference){
-   title=key?(t||'Цепь по схеме C-47'):'Разъём MPI по фото'
-   desc=key?'По отдельной 8-контактной схеме C-47/'+key+' · соответствие гнезду на фото не подтверждено':'10 гнёзд · фото владельца · без подтверждённых номеров'
+  if(p?.mpiTen){
+   title=key?(t||'Не указано'):'Выбери контакт реле MPI'
+   desc='Ранний 4G63 (1991) · нумерация по схеме A1–A10 · с MD312467 не сверено'
   }
   if(wire)desc+=' · провод '+wire
 

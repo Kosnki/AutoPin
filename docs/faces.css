@@ -139,3 +139,23 @@ aside{padding-bottom:1vh}
 .sensor-more a{display:inline-block;margin:0 .7em .25em 0;color:var(--mint)}
 .sensor-more summary{cursor:pointer}
 .sensor-more p{margin:.35em 0}
+
+/* MPI 10: две секции 3×2 и 2×2, фиксатор под широкой секцией. */
+.mitsubishi aside .plug.mpi-ten{
+ flex-direction:row;align-items:stretch;gap:clamp(4px,.75vw,12px);
+ padding:clamp(4px,.8vw,11px);border-radius:1vw;margin-bottom:4.7vh;
+}
+.mitsubishi aside .mpi-ten > .mpi-section{
+ display:flex;flex-direction:column;justify-content:center;align-items:center;
+ width:auto;gap:clamp(2px,.3vw,5px);padding:clamp(3px,.3vw,5px);
+ border:1px solid #879eb1;border-radius:.55vw;
+}
+.mpi-ten .mpi-row{gap:clamp(2px,.3vw,5px)}
+.mpi-ten .mpi-row button{
+ flex:none;width:min(3.9vw,8.5vh);height:min(3.15vw,7.3vh);
+ font-size:clamp(10px,1.3vw,18px);
+}
+.mpi-ten i{left:39%;width:28%;height:3.5vh}
+.mpi-ten.mate i{left:61%}
+.mpi-ten button[data-empty="1"]:not(.on){color:#8495a5;background:#17212b;border-color:#374655}
+.mpi-ten.mate button[data-empty="1"]:after{display:none}
