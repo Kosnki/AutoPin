@@ -36,10 +36,11 @@ function moveLock(){
  render()
 }
 function plugFace(p){
+ if(p.rvrMpi&&!p.mpiReference)return rvrMpiPhotoFace(p)
  const name=p.name
  let rows=p.layout.split('/').map(r=>r.includes(' ')?r.split(' '):[...r])
  let guide=guides[name]||(/^Катушка /.test(name)?'top':/^Форсунка /.test(name)?'bottom':'')
- const relay=/реле/i.test(name),stud=['Давление масла','Указатель ОЖ','Катушка БСЗ'].includes(name)
+ const relay=/реле/i.test(name)&&!p.rvrMpi,stud=['Давление масла','Указатель ОЖ','Катушка БСЗ'].includes(name)
  const shape=relay?'relay':stud?'stud':name==='OBD-II'?'obd':name==='Жгут форсунок'?'inject':name==='Жгут катушек'?'coil':name==='ДМРВ'?'maf':name==='Дроссель'||name==='Педаль'?'six':name==='Панель'||name==='АПС'||name==='Диагностика'?'block':''
  if(count===55&&['КПА','ДФ'].includes(name))guide=''
  if(banks.length||count===6)guide=''
@@ -56,7 +57,7 @@ function plugFace(p){
   if(name==='ДМРВ')guide='bottom'
  }
  if(p.guide!==undefined)guide=p.guide
- const configurable=!p.fig&&!guide&&!relay&&!stud&&name!=='OBD-II'
+ const configurable=!p.rvrMpi&&!p.fig&&!guide&&!relay&&!stud&&name!=='OBD-II'
  if(configurable)guide=latchValue(p)
  if(mate){
   rows.forEach(r=>r.reverse())
@@ -75,10 +76,10 @@ function plugFace(p){
  const mitsubishi=mitsubishiProfiles.has(profile[0])
  const columns=mitsubishi?Math.max(...rows.map(row=>row.length)):rows[0].length
  const cls=['plug',p.body||'',p.hidden9?'panel9':'',guide,shape,mate?'mate':'',configurable?'manual':'',rows.length>=4?'dense':'',columns>5&&(mitsubishi||rows.length<4)?'wide':''].join(' ')
+ if(p.rvrMpi)html+=rvrMpiControls(p)
  const pinColumns=mitsubishi&&columns>5?' style="--pin-columns:'+columns+'"':''
  html+='<div class="'+cls+'"'+pinColumns+'>'+(guide?'<i></i>':'')+rows.map(r=>'<div>'+r.map(k=>k==='–'?'<span></span>':'<button class="'+(k===key?'on':p.links[k]?'':'off')+'" onclick="choose(current,\''+k+'\')">'+label(p,k)+'</button>').join('')+'</div>').join('')+'</div>'
  html+='<div class="switches"><button id="mate" aria-pressed="'+mate+'" onclick="flipMate()">'+(mate?'Ответная часть':'Коса')+' ⇄</button>'+(configurable?'<button class="adjust" onclick="moveLock()">'+hint+' ↻</button>':'<small class="guide">'+hint+'</small>')+'</div>'
  if(p.variants9)return html+'<div class="branch"><button onclick="nextPanel9()">Ветвь '+(p.variants9.indexOf(p)+1)+' из '+p.variants9.length+' →</button></div>'
  return html+'<div class="branch">'+(others.length>1?'<button onclick="cycle()">Ветвь '+(index+1)+' из '+others.length+'　→</button>':'')+'</div>'
 }
-

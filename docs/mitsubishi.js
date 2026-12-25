@@ -125,6 +125,36 @@ function mitsubishiPlug(name,title,layout,links,guide='top'){
  p.faceNote='Нумерация по схеме · форма условная'
 }
 
+// Фото владельца, 25.12.2026: вид в гнёзда, 3×2 + 2×2; нижнее левое гнездо пустое.
+// Физические номера 10-позиционного исполнения не установлены. Не связывать его с C-47/1–8.
+function rvrMpiControls(p){
+ return '<div class="switches"><button type="button" aria-pressed="'+!p.mpiReference+'" onclick="setRvrMpiReference(false)">По фото (10)</button><button type="button" aria-pressed="'+!!p.mpiReference+'" onclick="setRvrMpiReference(true)">По схеме (8)</button></div>'
+}
+function setRvrMpiReference(value){
+ if(!current?.rvrMpi)return
+ current.mpiReference=value
+ mate=false;render()
+}
+function rvrMpiPhotoFace(p){
+ const xs=[38,91,144,214,267], ys=[54,105]
+ const holes=ys.flatMap((y,r)=>xs.map((x,c)=>{
+  const empty=r===1&&c===0
+  return '<g data-cavity="'+(r+1)+'-'+(c+1)+'" data-populated="'+!empty+'"><rect x="'+(x-22)+'" y="'+(y-19)+'" width="44" height="38" rx="2" fill="#222c35" stroke="#a9b5b8" stroke-width="2"/>'+
+   (empty?'<rect x="'+(x-14)+'" y="'+(y-9)+'" width="28" height="19" rx="1" style="fill:#59636a;stroke:none"/>':
+    '<path d="M'+(x-15)+' '+(y-9)+'h30v4h-30z" fill="#d4cbac" stroke="#9e9174" stroke-width="1"/><path d="M'+(x-15)+' '+(y+7)+'h30" stroke="#a49b85" stroke-width="2"/>')+'</g>'
+ })).join('')
+ return '<strong>Реле MPI</strong><small>10 гнёзд · 9 установленных клемм</small>'+rvrMpiControls(p)+
+  '<svg class="rvr-mpi-photo" role="img" aria-label="'+(mate?'Условный зеркальный вид 10-позиционной колодки':'Колодка MPI по фото: 3 на 2 слева, 2 на 2 справа, защёлка снизу, нижнее левое гнездо пустое')+'" viewBox="0 0 310 176" style="width:100%;max-width:340px;max-height:31vh;flex-shrink:0">'+
+  '<g'+(mate?' transform="translate(310 0) scale(-1 1)"':'')+'>'+
+  '<path d="M8 16H302V40H8Z" fill="#bcb69e" stroke="#818d94" stroke-width="2"/>'+
+  '<path d="M10 28H167V130L159 137H110V163H89V137H24L10 123Z" fill="#e1e4e0" stroke="#7d929b" stroke-width="2"/>'+
+  '<path d="M181 28H296V123L284 137H193L181 126Z" fill="#e1e4e0" stroke="#7d929b" stroke-width="2"/>'+
+  '<path d="M89 133V166H109V145H139V166H159V133" fill="#dde2df" stroke="#7d929b" stroke-width="2" stroke-linejoin="round"/>'+
+  holes+'</g></svg>'+
+  '<div class="switches"><button id="mate" aria-pressed="'+mate+'" onclick="flipMate()">'+(mate?'Ответная часть':'Коса')+' ⇄</button><small class="guide">'+(mate?'Паз снизу · условно':'Защёлка снизу')+'</small></div>'+
+  '<small style="color:var(--gold)">Форма по фото; номера и связи этих 10 гнёзд пока не подтверждены. Схема 8 контактов доступна отдельно.</small>'
+}
+
 function mitsubishiHelp(){
  const lancer=lancerProfiles.get(profile[0])
  if(lancer)return lancerHelp(lancer)
@@ -137,7 +167,10 @@ function mitsubishiHelp(){
  addEl(list,'p','Коса — вид на гнёзда. ЭБУ — вид на штыри. Рисунок EvoScan со стороны проводов совпадает по нумерации с видом на штыри. Серый контакт — назначение не указано. Золотая рамка связывает выводы ЭБУ на общей цепи.')
  if(profile[0]===4963)addEl(list,'p','На CE9A вывод 41 заканчивается на свободной клемме B-66/8. Вывод 71 на МКПП идёт на массу, на АКПП — в цепь сигнала START. Цвет вывода 40 взят с заводской схемы. Остальные цвета — по EvoScan.')
  else addEl(list,'p','Назначения выводов из таблицы RVR для 4G63 с 1992 г. сверены с моторными схемами, проверками 4G63 T/C и каталогом MD312467. Для отдельных цепей известна функция вывода ЭБУ, а номер клеммы на другом конце требует сверки с жгутом.')
- if(profile[0]===312467)addEl(list,'p','Защёлки сверху в обоих ракурсах. Ступеньки нижнего ряда показаны по фото и чертежу M2-a. Размеры условные.')
+ if(profile[0]===312467){
+  addEl(list,'p','Защёлки ЭБУ сверху в обоих ракурсах. Ступеньки нижнего ряда показаны по фото и чертежу M2-a. Размеры условные.')
+  addEl(list,'p','Реле MPI: 10-позиционный корпус по фото владельца. Старая таблица C-47 для 8 контактов показана отдельно; не переносить её номера на корпус из фото.')
+ }
  for(const [label,url] of data.sources){
   const a=addEl(list,'a',label)
   a.href=url
@@ -318,7 +351,10 @@ function loadRvrConnectors(){
   1:[pumpFeed,pumpFeed],2:[loadFeed,'Питание исполнительных цепей MPI'],3:[mainFeed,'Питание ЭБУ и расходомера'],
   4:['АКБ','Постоянное питание через плавкую вставку'],5:[8,rvrPins[8]],6:[38,rvrPins[38]],
   7:[62,'Питание управляющей цепи от IG'],8:['АКБ','Постоянное питание через плавкую вставку']
- })
+ },'')
+ const mpi=plugs[plugs.length-1]
+ mpi.rvrMpi=true
+ mpi.faceNote='C-47 · отдельная 8-контактная схема · форма условная'
  connector('Сервисный вывод бензонасоса','Вывод проверки насоса','1',{1:[pumpFeed,pumpFeed]},'')
  connector('Выключатель давления кондиционера','Тройной выключатель давления','–2–/3–1/–4–',{
   1:[11,rvrPins[11]],3:['Масса кузова','Масса выключателя']
