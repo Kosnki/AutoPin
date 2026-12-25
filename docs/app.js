@@ -135,6 +135,10 @@ function render(){
   }else if(p&&key&&typeof n==='string'&&!shared.length){
    desc=connectorTitle9(p)+' · контакт '+label(p,key)
   }
+  if(p?.rvrMpi&&!p.mpiReference){
+   title=key?(t||'Цепь по схеме C-47'):'Разъём MPI по фото'
+   desc=key?'По отдельной 8-контактной схеме C-47/'+key+' · соответствие гнезду на фото не подтверждено':'10 гнёзд · фото владельца · без подтверждённых номеров'
+  }
   if(wire)desc+=' · провод '+wire
 
  }
@@ -275,4 +279,3 @@ let saved=60
 try{saved=Number(localStorage.getItem('loom'))||60}catch(e){}
 let booting=true;activate(saved);booting=false
 restoreBook()
-
