@@ -230,6 +230,18 @@ function filterList(){
  restoreList('results:'+queryText)
 }
 function help(){
+ helpDetails()
+ // Inform users and allow future anonymous launch statistics to be disabled.
+ if(!window.AutoPinLaunchStats)return
+ const stats=window.AutoPinLaunchStats
+ addEl(list,'b','Конфиденциальность')
+ addEl(list,'p','АвтоПин отправляет один обезличенный сигнал о запуске в GoatCounter. Номера пинов, выбранные схемы и личные данные из приложения не передаются. Статистика закрыта; офлайн-запуски будут отправлены при следующем доступном соединении (Android — при следующем входе в приложение).')
+ const privacy=addEl(list,'a','Политика конфиденциальности GoatCounter');privacy.href='https://www.goatcounter.com/help/privacy';privacy.style.display='block';
+ const btn=addEl(list,'button','',()=>{stats.setEnabled(!stats.enabled());update()})
+ function update(){btn.textContent='Статистика запусков: '+(stats.enabled()?'включена':'выключена');btn.setAttribute('aria-pressed',String(stats.enabled()));if(stats.privateSignal()){btn.disabled=true;btn.title='Отключена настройками конфиденциальности браузера'}}
+ update()
+}
+function helpDetails(){
  if(page)return bookHelp()
  if(ecuProfiles.has(profile[0]))return ecuMapHelp()
  if(renaultProfiles.has(profile[0]))return renaultHelp()
