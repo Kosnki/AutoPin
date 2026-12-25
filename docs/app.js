@@ -194,7 +194,7 @@ function filterList(){
   const norm=s=>s.toLowerCase().replace(/[.\s]/g,'')
   for(const el of list.children){
    const entry=el.firstElementChild
-   const id=Number(entry.dataset.ecuId),keyword=lancerProfiles.has(id)?' Lancer 10 Лансер':tahoeProfiles.has(id)?' Шевроле Chevrolet Тахо Tahoe 900':audiProfiles.has(id)?' Ауди Audi А4 Б5 A4 B5':w124Profiles.has(id)?' Mercedes-Benz Мерседес 124 W124':w221Profiles.has(id)?' Mercedes-Benz Мерседес 221 W221':ecuProfiles.has(id)?(' '+ecuProfiles.get(id).make+' '+({'Ford':'Форд Фокус','Chevrolet':'Шевроле Круз','Hyundai':'Хёндай Хендай Солярис','Kia':'Киа Рио'}[ecuProfiles.get(id).make]||'')+' '+(catalog.find(c=>c[0]===id)?.[1]||'')):renaultProfiles.has(id)?' Renault Рено '+(catalog.find(c=>c[0]===id)?.[1]||''):''
+   const id=Number(entry.dataset.ecuId),keyword=lancerProfiles.has(id)?' Lancer 10 Лансер':tahoeProfiles.has(id)?' Шевроле Chevrolet Тахо Tahoe 900':audiProfiles.has(id)?' Ауди Audi А4 Б5 A4 B5':w124Profiles.has(id)?' Mercedes-Benz Мерседес 124 W124':w221Profiles.has(id)?' Mercedes-Benz Мерседес 221 W221':ecuProfiles.has(id)?(' '+ecuProfiles.get(id).make+' '+({'Ford':'Форд Фокус','Chevrolet':'Шевроле Круз','Hyundai':'Хёндай Хендай Солярис','Kia':'Киа Рио','Jeep':'Джип Гранд Чероки Grand Cherokee WJ WG VM531'}[ecuProfiles.get(id).make]||'')+' '+(catalog.find(c=>c[0]===id)?.[1]||'')):renaultProfiles.has(id)?' Renault Рено '+(catalog.find(c=>c[0]===id)?.[1]||''):''
    el.hidden=!search.value.trim().split(/\s+/).every(v=>norm(entry.textContent+keyword).includes(norm(v)))
   }
   list.scrollTop=0;return
@@ -278,7 +278,7 @@ function ecuMake(c){
  return c[4]===88||wdsCards.has(c[0])?'BMW':'ВАЗ'
 }
 function ecuModels(make){
- if(make==='BMW'||make==='Mitsubishi'||make==='Volvo'||make==='ГАЗ'||make==='Chevrolet'||make==='Audi'||make==='Mercedes-Benz'||make==='Renault'||['Ford','Kia','Hyundai'].includes(make)){search.hidden=false;search.placeholder='Мотор, кузов, блок, период'}
+ if(make==='BMW'||make==='Mitsubishi'||make==='Volvo'||make==='ГАЗ'||make==='Chevrolet'||make==='Audi'||make==='Mercedes-Benz'||make==='Renault'||['Ford','Kia','Hyundai','Jeep'].includes(make)){search.hidden=false;search.placeholder='Мотор, кузов, блок, период'}
  list.replaceChildren()
  for(const [id,name,ctrl,part,n] of catalog.filter(c=>ecuMake(c)===make)){
   const button=addEl(list,'button','',()=>activate(id))
