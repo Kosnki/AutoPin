@@ -1,8 +1,8 @@
-// Anonymous launch statistics, shared owner GoatCounter project.
+// Anonymous launch statistics, shared owner Cloudflare D1 project.
 // Android uses its native client (WebView stays network-blocked). Web sends a single
 // beacon per production page load; no cookies, referrer, screen size or user IDs.
 (()=>{
- const ENDPOINT='https://kosnki.goatcounter.com/count';
+ const ENDPOINT='https://autopin-counter.nzncustoms247.workers.dev/launch/web';
  const PREF='autopin.launchStats.enabled.v1',PENDING='autopin.launchStats.pending.v1';
  const native=typeof window.Analytics16!=='undefined';
  const production=location.protocol==='https:'&&location.hostname==='kosnki.github.io'&&/^\/AutoPin(?:\/|$)/.test(location.pathname);
@@ -23,9 +23,10 @@
  async function send(){
   if(!enabled())return;
   if(navigator.onLine===false){queue();return}
-  const url=ENDPOINT+'?p=%2Flaunch%2Fweb&ns=1&rnd='+Math.random().toString(36).slice(2);
+  const url=ENDPOINT;
   try{
-   await fetch(url,{method:'GET',mode:'no-cors',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',keepalive:true});
+   const r=await fetch(url,{method:'POST',mode:'cors',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',keepalive:true});
+   if((r.status===429||r.status===503)&&enabled())queue();
   }catch(_){if(navigator.onLine===false&&enabled())queue()}
  }
  async function flush(){
