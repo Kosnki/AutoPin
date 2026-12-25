@@ -15,7 +15,8 @@ function loadData(id){
  count=profile[4];unit=count===6?'БСЗ':'ЭБУ'
  pins={};bus={};plugs=[]
  banks=[];addresses=[];bank=0
- if(volvoProfiles.has(id))loadVolvo(id)
+ if(mikasProfiles.has(id))loadMikas(id)
+ else if(volvoProfiles.has(id))loadVolvo(id)
  else if(mitsubishiProfiles.has(id))loadMitsubishi(id)
  else if(wdsCards.has(id))loadWds(id)
  else if(count===88)bmwData(id)
