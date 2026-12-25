@@ -60,3 +60,8 @@
 .ecu-map .ecu-map-shell{min-width:var(--ecu-min-width,0px);box-sizing:border-box}
 .ecu-map .ecu-map-grid button{font-size:clamp(7px,.92vw,11px)}
 .ecu-map .ecu-map-scroll-note{color:var(--mint)}
+
+/* Jeep: factory round transmission connector with explicitly positioned terminals. */
+.ecu-map .ecu-map-positional{position:relative;width:clamp(100px,17vw,190px);height:auto;aspect-ratio:1;padding:0;box-sizing:border-box;overflow:visible}
+.ecu-map .ecu-map-positional button{position:absolute;transform:translate(-50%,-50%);width:19%;height:19%;border-radius:50%}
+.ecu-map .ecu-map-grid.ecu-map-round-pins button{border-radius:50%;aspect-ratio:1;align-self:center;justify-self:center;width:92%;height:auto;max-height:100%}
