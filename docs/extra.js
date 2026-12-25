@@ -9,7 +9,7 @@ catalog.push(
  [86,'Веста · 21129','М86 · Евро-5','Comfort AT · 21803-0000013-51',120])
 const references={153:'ТИ 3100.25100.12026, лист 53',223:'ТИ 3100.25100.12026, лист 223',7467:'ТИ 3100.25100.12052, рис. 2.5-02 и раздел 2.6',7490:'ТИ 3100.25100.12052, рис. 2.5-01 и раздел 2.6',86:'ТИ 3100.25100.12056, рис. 2.5-01 и раздел 2.6'}
 let banks=[],addresses=[],bank=0
-function pinName(i){return w124Profiles.has(profile[0])?w124Address(i):w221Profiles.has(profile[0])?w221Address(i):tahoeProfiles.has(profile[0])?tahoeAddress(i):audiProfiles.has(profile[0])?audiAddress(i):mikasProfiles.has(profile[0])?mikasAddr(i):volvoProfiles.has(profile[0])?volvoAddress(i):banks.length?addresses[i]:String(i)}
+function pinName(i){return renaultProfiles.has(profile[0])?renaultAddress(i):w124Profiles.has(profile[0])?w124Address(i):w221Profiles.has(profile[0])?w221Address(i):tahoeProfiles.has(profile[0])?tahoeAddress(i):audiProfiles.has(profile[0])?audiAddress(i):mikasProfiles.has(profile[0])?mikasAddr(i):volvoProfiles.has(profile[0])?volvoAddress(i):banks.length?addresses[i]:String(i)}
 function vehicle(id){
  const pri=id===72,kal=id===153,niv=id===223,old=id===28
  modern(pri?61:59)
