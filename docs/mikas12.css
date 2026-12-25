@@ -1,0 +1,29 @@
+.mikas #banks{display:block;color:var(--gold);line-height:1.15;text-align:center}
+.mikas .bar{margin-bottom:1vh}
+.mikas .shell.mikas-shell{display:flex;align-items:stretch;gap:1%;height:auto;min-height:23vh;padding:1%;border:2px solid #718695;border-radius:.9em}
+.mikas .mikas-bank{min-width:0;flex:12;border:1px solid #879eb1;border-radius:.6vw;padding:.55vw;background:linear-gradient(#2b3c4b,#1a2934)}
+.mikas .mikas-bank.b32{flex:8}
+.mikas .mikas-bank>small{display:block;text-align:center;margin-bottom:1vh;color:#d0dde6}
+.mikas .mikas-grid{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:2px;row-gap:3px}
+.mikas .mikas-grid button{padding:0;min-width:0;height:clamp(17px,5vh,38px);border-radius:4px;background:#0f2027;color:#9cf4df;border:1px solid #41756f;font:bold clamp(8px,1.1vw,15px) monospace}
+.mikas .mikas-grid button[data-power]{border-width:1.5px}
+.mikas .mikas-grid button.off{background:#17212b;border-color:#374655;color:#8495a5}
+.mikas .mikas-grid button.on{background:var(--gold);color:#241706;border-color:#ffe1ad}
+.mikas .zoom .shell{width:max(155%,800px)}
+.mikas .zoom .mikas-grid button{font-size:clamp(11px,1.5vw,16px)}
+.mikas .mikas-sensor{position:relative;padding:.6em;max-width:95%;border-radius:.5em;gap:3px;margin-top:.35em}
+.mikas .mikas-sensor>div{width:100%;gap:3px;justify-content:center}
+.mikas .mikas-sensor button{min-width:0;flex-shrink:1;width:clamp(15px,3vw,40px);height:clamp(18px,5.4vh,40px);min-height:0!important;font-size:clamp(9px,1.2vw,16px);padding:0}
+.mikas .mikas-oval{border-radius:1.4em}
+.mikas .mikas-single{border-radius:.2em;background:#1a2935}
+.mikas .mikas-numbers{background:none;box-shadow:none;border:1px dashed #607282}
+.mikas .mikas-tab{position:absolute;width:37%;height:.5em;bottom:100%;left:31.5%;border:1px solid var(--mint);background:#294b50;border-radius:.25em .25em 0 0}
+.mikas aside{gap:clamp(2px,1vh,8px)}
+.mikas aside .switches{gap:.3em;flex-wrap:wrap;justify-content:center}
+.mikas aside .switches small{font-size:.7em;line-height:1.2}
+.mikas .mikas-ref{color:var(--mint);font-size:.72em}
+.mikas section{transition:none}
+
+.mikas .mikas-kompakt{border-radius:1em .9em .8em .8em;border-inline:4px solid #728596}
+.mikas .mikas-obd{border-radius:.5em .5em 1.4em 1.4em;padding-inline:.35em;max-width:100%}
+.mikas .mikas-obd button{width:clamp(12px,2.4vw,27px);font-size:clamp(8px,1vw,12px)}
