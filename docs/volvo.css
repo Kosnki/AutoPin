@@ -1,0 +1,29 @@
+.volvo #banks{display:block;color:#a1b3c2;line-height:1.2}
+.volvo .bar{margin-bottom:1.5vh}
+.volvo .shell.volvo-numbered{display:flex;align-items:center;gap:1%;height:auto;min-height:26vh;padding:1.2%;border-style:dashed}
+.volvo .volvo-bank{min-width:0;flex:7;border:1px solid #879eb1;border-radius:.6vw;padding:.55vw}
+.volvo .volvo-bank:nth-child(2){flex:5}
+.volvo .volvo-bank>small{display:block;text-align:center;margin-bottom:1vh;color:#d0dde6}
+.volvo .volvo-grid{display:grid;grid-template-rows:repeat(5,minmax(0,1fr));gap:2px}
+.volvo .volvo-grid button{padding:0;min-width:0;height:clamp(15px,4.7vh,32px);border-radius:4px;background:#0f2027;color:#9cf4df;border:1px solid #41756f;font:bold clamp(8px,1.05vw,15px) monospace}
+.volvo .volvo-grid button.off{background:#17212b;border-color:#374655;color:#8495a5}
+.volvo .volvo-grid button.on{background:var(--gold);color:#241706;border-color:#ffe1ad}
+.volvo .zoom .volvo-grid button{font-size:clamp(10px,1.3vw,16px)}
+.volvo .zoom .shell{width:max(145%,810px)}
+.volvo aside{gap:clamp(2px,1vh,8px)}
+.volvo .volvo-sensor{position:relative;padding:clamp(5px,1vw,12px);max-width:95%;border-radius:.5em;gap:3px;margin-top:.3em}
+.volvo .volvo-sensor>div{width:100%;gap:3px}
+.volvo .volvo-sensor button,.volvo .volvo-sensor span{min-width:0;flex-shrink:1;width:clamp(14px,3vw,38px);height:clamp(15px,4.8vh,35px);min-height:0!important;font-size:clamp(9px,1.2vw,16px);padding:0}
+.volvo .volvo-oval{border-radius:1.4em}
+.volvo .volvo-hood{border-radius:1em 1em .33em .33em;padding-top:.7em}
+.volvo .volvo-oxygen{border-radius:.9em .9em .4em .4em}
+.volvo .volvo-inj{border-radius:.3em;padding-top:.8em;border-inline:3px solid #8494a2}
+.volvo .volvo-unlocated{background:none;box-shadow:none;border:1px dashed #607282}
+.volvo .volvo-unlabeled{border:1px solid #607282;border-radius:4px;background:#1a2935}
+.volvo .volvo-tab{position:absolute;width:37%;height:.5em;bottom:100%;left:31.5%;border:1px solid var(--mint);background:#294b50;border-radius:.25em .25em 0 0}
+.volvo .volvo-ref{color:var(--mint);font-size:.72em}
+.volvo .volvo-sensor.mate:after{display:none}
+.volvo aside .switches{gap:.3em;flex-wrap:wrap;justify-content:center}
+.volvo aside .switches small{font-size:.7em;line-height:1.2}
+
+.volvo section{transition:none}
