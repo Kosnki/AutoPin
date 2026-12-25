@@ -8,16 +8,18 @@ with sync_playwright() as pw:
   p=b.new_page(viewport={'width':w,'height':h});errors=[];p.on('pageerror',lambda e: errors.append(str(e)));p.goto(base.resolve().as_uri())
   data=p.evaluate("""()=>{const out=[];const need=(ok,msg)=>{if(!ok)throw Error(msg)};
   const ids=[...ecuProfiles.keys()];
+  for(const id of [450108,450109,450110,450111,450112,450113,450114,450115,450116,450117,450118,450311,450312,450313,450314,450395,450396,450397])need(ids.includes(id),'missing diesel profile '+id);
   need(new Set(ids).size===ids.length,'duplicate profile ids');
   models(0,'',true);for(const brand of ['Ford','Chevrolet','Hyundai','Kia'])need([...list.children].some(b=>b.textContent===brand),'make missing '+brand);
-  for(const [brand,query] of [['Ford','Focus'],['Chevrolet','Cruze'],['Hyundai','Solaris'],['Kia','Rio']]){
-   models(0,brand);const expected=ids.filter(id=>ecuProfiles.get(id).make===brand).length;
+  for(const [brand,query] of [['Ford','Focus'],['Chevrolet','Cruze'],['Hyundai','Solaris'],['Hyundai','Accent'],['Kia','Rio']]){
+   models(0,brand);const expected=ids.filter(id=>ecuProfiles.get(id).make===brand&&ecuProfiles.get(id).name.toLowerCase().includes(query.toLowerCase())).length;
    need(expected>0,'no profiles '+brand);search.value=query;filterList();
    need([...list.children].filter(e=>!e.hidden).length===expected,'model menu search '+brand);
   }
   for(const id of ids){activate(id);const name=profile[1],d=ecuProfiles.get(id);
    const addressesList=Array.from({length:count},(_,i)=>ecuAddress(i+1));
    need(addressesList.length===new Set(addressesList).size,'duplicate addresses '+name);
+   const drawn=d.groups.flatMap(g=>g.rows.flat()).filter(a=>a!==null&&a!==undefined&&a!=='').map(String);need(drawn.length===count&&drawn.every(a=>addressesList.includes(a)),'row mismatch '+name);
    need(document.querySelectorAll('.shell button[id^=p]').length===count,'missing buttons '+name);
    need(document.querySelector('main').classList.contains('ecu-map'),'class missing '+name);
    const links=plugs.flatMap((p,j)=>Object.entries(p.links).filter(([k,[n]])=>typeof n==='number').map(([k,[n,t]])=>({p,k,n,t})));
@@ -40,10 +42,11 @@ with sync_playwright() as pw:
   assert not errors,errors
   totals={k:sum(x[k] for x in data) for k in ('known','cards','links','geometry')}
   print(w,h,len(data),totals,'PASS',flush=True)
+  if w==846: print(json.dumps(data,ensure_ascii=False),flush=True)
   if w==846:
-   for id in (450101,450107,450108,450201,450203,450204,450301,450303,450391,450392,450394):
+   for id in (450101,450107,450108,450201,450203,450204,450301,450303,450391,450392,450394,450109,450118,450311,450312,450313,450395,450397,450304):
     if any(x['id']==id for x in data):
      p.evaluate(f"activate({id});selectPin(Object.keys(pins).map(Number)[0])")
-     p.screenshot(path=f'/tmp/popular-final-{id}.png')
+     p.screenshot(path=f'/tmp/diesel-final-{id}.png')
   p.close()
  b.close()
