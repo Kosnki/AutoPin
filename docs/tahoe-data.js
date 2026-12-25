@@ -129,9 +129,9 @@ function tahoeSensors(year,table){
  add('Педаль газа APP','Два независимых канала · 6 контактов',[['A',1272,'Общий канала 2'],['B',1162,'Сигнал канала 2'],['C',1274,'5 В канала 2'],['D',1164,'5 В канала 1'],['E',1161,'Сигнал канала 1'],['F',1271,'Общий канала 1']],geo(['FEDCBA'],'oval','F',s))
  s=src('Throttle Body',tahoeSensor07('Throttle%20Body'))
  add('Электронный дроссель TAC','6 контактов',[['A',582,'Мотор 2'],['B',581,'Мотор 1'],['C',2752,'Общий ДПДЗ'],['D',485,'Сигнал ДПДЗ 1'],['E',2701,'5 В'],['F',486,'Сигнал ДПДЗ 2']],geo(['CBA','FED'],'rounded','F',s))
- s=year<=2008?tahoeSensor08('Air%20Flow%20Meter/Sensor'):year===2009?tahoeSat09:year===2010?tahoeSensor10('Air%20Flow%20Meter/Sensor'):tahoeSensor12('Mass Air Flow (MAF)/Intake Air Temperature (IAT) Sensor')
+ s=year<=2008?tahoeSensor08('Air%20Flow%20Meter%2FSensor'):year===2009?tahoeSat09:year===2010?tahoeSensor10('Air%20Flow%20Meter%2FSensor'):tahoeSensor12('Mass Air Flow (MAF)/Intake Air Temperature (IAT) Sensor')
  const maf=year<=2008?[['A',492,'ДМРВ · сигнал'],['B',ign,'Питание · 1839'],['C',451,'Масса · общая цепь с ЭБУ X1/73, не выход ЭБУ'],['D',472,'ДТВ · сигнал'],['E',2760,'ДТВ · общий']]:[['A',2760,'ДТВ · общий'],['B',472,'ДТВ · сигнал'],['C',492,'ДМРВ · сигнал'],['D',ign,'Питание · 1839'],['E',451,'Масса · общая цепь с ЭБУ X1/73, не выход ЭБУ']]
- if(year===2007)s=tahoeSensor07('Air%20Flow%20Meter')
+ if(year===2007)s=tahoeSensor07('Air%20Flow%20Meter%2FSensor')
  add('ДМРВ + ДТВ','MAF/IAT · '+(year<=2008?'ранняя':'поздняя')+' нумерация A–E',maf,geo(['EDCBA'],'oval','F',s))
  s=src('Crankshaft Position (CKP) Sensor',tahoeSensor07('Crankshaft%20Position%20Sensor'))
  add('ДПКВ','CKP · 12129946',[['A',6271,'Сигнал'],['B',6272,'Общий'],['C',6270,'5 В']],geo(['ABC'],'oval','F',s))
