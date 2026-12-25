@@ -69,6 +69,8 @@ const mitsubishiProfiles=new Map([
   junctions:net=>net in bus||net.startsWith('Обмотка катушки A')||net==='Выход реле бензонасоса',
   sources:[
    ['Руководство RVR · стр. 82–100 и 320–321','https://ru.scribd.com/document/1097289274/Mitsubishi-RVR-RVR-Sports-Gear-1991-1997-autorepman-com-pdf'],
+   ['10 контактов · заводская схема 4G63 Turbo C-63, стр. 8-73','https://www.jdmfsm.info/Auto/Japan/Mitsubishi/Eclipse/D20%20Eclipse%20Talon%20Laser%20%281990-1994%29/1990-1991%20Talon%20Eclipse%20Laser%20D20%20Service%20Manual%20Electrical/90-91EL.PDF#page=73'],
+   ['Фото ответного корпуса MD119202 / E8T07071','https://stmtuned.com/products/md119202-oem-mpi-engine-relay-1g-dsm'],
    ['A’PEXi · N23W, схема M2-a (ДПДЗ, расходомер, зажигание)','https://www.apexi.co.jp/pdf/products/7107-0660-00.pdf#page=43'],
    ['A’PEXi · схема M2-a (кислородный датчик)','https://www.apexi.co.jp/pdf/products/tanshi4.pdf#page=2'],
    ['A’PEXi RSM · N23W/N23WG, сигнал скорости','https://www.apexi.co.jp/pdf/products/rsm_wiring.pdf#page=32'],
@@ -125,34 +127,31 @@ function mitsubishiPlug(name,title,layout,links,guide='top'){
  p.faceNote='Нумерация по схеме · форма условная'
 }
 
-// Фото владельца, 25.12.2026: вид в гнёзда, 3×2 + 2×2; нижнее левое гнездо пустое.
-// Физические номера 10-позиционного исполнения не установлены. Не связывать его с C-47/1–8.
-function rvrMpiControls(p){
- return '<div class="switches"><button type="button" aria-pressed="'+!p.mpiReference+'" onclick="setRvrMpiReference(false)">По фото (10)</button><button type="button" aria-pressed="'+!!p.mpiReference+'" onclick="setRvrMpiReference(true)">По схеме (8)</button></div>'
+// Ранний 4G63 (RVR с 1991 г., стр. 82–87): A1–A10. Сверено с заводской
+// схемой Eclipse/Talon 4G63 Turbo, 8-73, и корпусом E8T07071 (MD119202).
+// Форма по фото владельца; не подтверждено, что это заводская коса MD312467.
+function rvrMpiBranch(p){
+ const variants=p.mpiVariants
+ return '<div class="branch"><button onclick="nextRvrMpi()">Ветвь '+(variants.indexOf(p)+1)+' из '+variants.length+' →</button></div>'
 }
-function setRvrMpiReference(value){
- if(!current?.rvrMpi)return
- current.mpiReference=value
- mate=false;render()
+function nextRvrMpi(){
+ if(!current?.mpiVariants)return
+ const variants=current.mpiVariants
+ // Номера разъёмов двух исполнений не взаимозаменяемы.
+ choose(variants[(variants.indexOf(current)+1)%variants.length])
 }
 function rvrMpiPhotoFace(p){
- const xs=[38,91,144,214,267], ys=[54,105]
- const holes=ys.flatMap((y,r)=>xs.map((x,c)=>{
-  const empty=r===1&&c===0
-  return '<g data-cavity="'+(r+1)+'-'+(c+1)+'" data-populated="'+!empty+'"><rect x="'+(x-22)+'" y="'+(y-19)+'" width="44" height="38" rx="2" fill="#222c35" stroke="#a9b5b8" stroke-width="2"/>'+
-   (empty?'<rect x="'+(x-14)+'" y="'+(y-9)+'" width="28" height="19" rx="1" style="fill:#59636a;stroke:none"/>':
-    '<path d="M'+(x-15)+' '+(y-9)+'h30v4h-30z" fill="#d4cbac" stroke="#9e9174" stroke-width="1"/><path d="M'+(x-15)+' '+(y+7)+'h30" stroke="#a49b85" stroke-width="2"/>')+'</g>'
- })).join('')
- return '<strong>Реле MPI</strong><small>10 гнёзд · 9 установленных клемм</small>'+rvrMpiControls(p)+
-  '<svg class="rvr-mpi-photo" role="img" aria-label="'+(mate?'Условный зеркальный вид 10-позиционной колодки':'Колодка MPI по фото: 3 на 2 слева, 2 на 2 справа, защёлка снизу, нижнее левое гнездо пустое')+'" viewBox="0 0 310 176" style="width:100%;max-width:340px;max-height:31vh;flex-shrink:0">'+
-  '<g'+(mate?' transform="translate(310 0) scale(-1 1)"':'')+'>'+
-  '<path d="M8 16H302V40H8Z" fill="#bcb69e" stroke="#818d94" stroke-width="2"/>'+
-  '<path d="M10 28H167V130L159 137H110V163H89V137H24L10 123Z" fill="#e1e4e0" stroke="#7d929b" stroke-width="2"/>'+
-  '<path d="M181 28H296V123L284 137H193L181 126Z" fill="#e1e4e0" stroke="#7d929b" stroke-width="2"/>'+
-  '<path d="M89 133V166H109V145H139V166H159V133" fill="#dde2df" stroke="#7d929b" stroke-width="2" stroke-linejoin="round"/>'+
-  holes+'</g></svg>'+
-  '<div class="switches"><button id="mate" aria-pressed="'+mate+'" onclick="flipMate()">'+(mate?'Ответная часть':'Коса')+' ⇄</button><small class="guide">'+(mate?'Паз снизу · условно':'Защёлка снизу')+'</small></div>'+
-  '<small style="color:var(--gold)">Форма по фото; номера и связи этих 10 гнёзд пока не подтверждены. Схема 8 контактов доступна отдельно.</small>'
+ const sections=[[['6','7','8'],['1','2','3']],[['9','10'],['4','5']]]
+ if(mate){
+  sections.reverse()
+  sections.forEach(section=>section.forEach(row=>row.reverse()))
+ }
+ const contact=k=>'<button class="'+(k===key?'on':k==='1'?'off':'')+'"'+(k==='1'?' data-empty="1"':'')+' onclick="choose(current,\''+k+'\')">'+k+'</button>'
+ return '<strong>Реле MPI</strong><small>'+p.title+'</small>'+
+  '<div class="plug bottom mpi-ten'+(mate?' mate':'')+'"><i></i>'+
+  sections.map(section=>'<div class="mpi-section">'+section.map(row=>'<div class="mpi-row">'+row.map(contact).join('')+'</div>').join('')+'</div>').join('')+'</div>'+
+  '<div class="switches"><button id="mate" aria-pressed="'+mate+'" onclick="flipMate()">'+(mate?'Ответная часть':'Коса')+' ⇄</button><small class="guide">'+(mate?'Паз снизу':'Защёлка снизу')+'</small></div>'+
+  rvrMpiBranch(p)
 }
 
 function mitsubishiHelp(){
@@ -169,7 +168,7 @@ function mitsubishiHelp(){
  else addEl(list,'p','Назначения выводов из таблицы RVR для 4G63 с 1992 г. сверены с моторными схемами, проверками 4G63 T/C и каталогом MD312467. Для отдельных цепей известна функция вывода ЭБУ, а номер клеммы на другом конце требует сверки с жгутом.')
  if(profile[0]===312467){
   addEl(list,'p','Защёлки ЭБУ сверху в обоих ракурсах. Ступеньки нижнего ряда показаны по фото и чертежу M2-a. Размеры условные.')
-  addEl(list,'p','Реле MPI: 10-позиционный корпус по фото владельца. Старая таблица C-47 для 8 контактов показана отдельно; не переносить её номера на корпус из фото.')
+  addEl(list,'p','Реле MPI: ветвь 1 — 10 гнёзд по фото, распиновка раннего 4G63 (1991 г., A1–A10); №1 пустое. Ветвь 2 — 8 контактов C-47. Для 10 гнёзд не подтверждены маркировка конкретного реле и связи с MD312467, поэтому указан ранний ЭБУ отдельно, без подсветки выводов позднего ЭБУ. Сверить маркировку и проводку перед применением.')
  }
  for(const [label,url] of data.sources){
   const a=addEl(list,'a',label)
@@ -352,9 +351,25 @@ function loadRvrConnectors(){
   4:['АКБ','Постоянное питание через плавкую вставку'],5:[8,rvrPins[8]],6:[38,rvrPins[38]],
   7:[62,'Питание управляющей цепи от IG'],8:['АКБ','Постоянное питание через плавкую вставку']
  },'')
- const mpi=plugs[plugs.length-1]
- mpi.rvrMpi=true
- mpi.faceNote='C-47 · отдельная 8-контактная схема · форма условная'
+ const mpi8=plugs[plugs.length-1]
+ mpi8.rvrMpi=true
+ mpi8.faceNote='C-47 · 8 контактов · форма условная'
+ mpi8.hiddenMenu9=true
+ connector('Реле MPI','10 гнёзд · ранний 4G63 (1991) · сверить реле','6 7 8 9 10/1 2 3 4 5',{
+  1:[null,'Пустое гнездо · клемма отсутствует'],
+  2:[null,'Выход питания бензонасоса'],
+  3:[null,'Питание цепи бензонасоса от замка зажигания IG1'],
+  4:[null,'Выход главного реле · питание раннего ЭБУ (102)'],
+  5:[null,'Выход главного реле · питание раннего ЭБУ (107)'],
+  6:[null,'Масса обмотки реле пуска бензонасоса'],
+  7:[null,'Управление реле бензонасоса · ранний ЭБУ 56'],
+  8:[null,'Управление главным реле MPI · ранний ЭБУ 63 / 66'],
+  9:[null,'Сигнал START от цепи стартера'],
+  10:[null,'Постоянное питание от АКБ через плавкую вставку']
+ },'bottom')
+ const mpi10=plugs[plugs.length-1]
+ mpi10.rvrMpi=true;mpi10.mpiTen=true
+ mpi10.mpiVariants=mpi8.mpiVariants=[mpi10,mpi8]
  connector('Сервисный вывод бензонасоса','Вывод проверки насоса','1',{1:[pumpFeed,pumpFeed]},'')
  connector('Выключатель давления кондиционера','Тройной выключатель давления','–2–/3–1/–4–',{
   1:[11,rvrPins[11]],3:['Масса кузова','Масса выключателя']
