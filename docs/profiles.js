@@ -15,7 +15,9 @@ function loadData(id){
  count=profile[4];unit=count===6?'БСЗ':'ЭБУ'
  pins={};bus={};plugs=[]
  banks=[];addresses=[];bank=0
- if(tahoeProfiles.has(id))loadTahoe(id)
+ if(w124Profiles.has(id))loadW124(id)
+ else if(w221Profiles.has(id))loadW221(id)
+ else if(tahoeProfiles.has(id))loadTahoe(id)
  else if(audiProfiles.has(id))loadAudi(id)
  else if(mikasProfiles.has(id))loadMikas(id)
  else if(volvoProfiles.has(id))loadVolvo(id)

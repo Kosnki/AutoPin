@@ -1,0 +1,43 @@
+.w124 #banks{display:block;color:var(--gold);line-height:1.15;text-align:center}
+.w124 .bar{margin-bottom:1vh}
+.w124 .shell.w124-shell{display:flex;align-items:stretch;gap:1%;height:auto;min-height:23vh;padding:1%;border:2px solid #718695;border-radius:.9em}
+.w124 .w124-bank{min-width:0;position:relative;border:1px solid #879eb1;border-radius:.65vw;padding:.55vw;background:linear-gradient(#2b3c4b,#1a2934)}
+.w124 .w124-bank-title{display:block;text-align:center;margin-bottom:1vh;color:#d0dde6}
+.w124 .w124-grid{display:grid;min-width:0;gap:2px;row-gap:3px;align-content:stretch}
+.w124 .w124-grid button,.w124 .w124-empty{padding:0;min-width:0;height:clamp(17px,5vh,38px);border-radius:4px;background:#0f2027;color:#9cf4df;border:1px solid #41756f;font:bold clamp(8px,1.05vw,15px) monospace}
+.w124 .w124-empty{background:none;border:none}
+.w124 .w124-grid button.off{background:#17212b;border-color:#374655;color:#8495a5}
+.w124 .w124-grid button.on{background:var(--gold);color:#241706;border-color:#ffe1ad}
+.w124 .w124-lever{position:absolute;width:3px;height:40%;top:40%;border-radius:2px;border:1px solid var(--mint);background:#294b50}.w124 .w124-lever.left{left:-3px}.w124 .w124-lever.right{right:-3px}
+.w124 .zoom .shell{width:max(155%,800px)}
+.w124 .zoom .w124-grid button{font-size:clamp(11px,1.5vw,16px)}
+.w124 .w124-sensor{position:relative;padding:.6em;max-width:95%;border-radius:.5em;gap:3px;margin-top:.35em}
+.w124 .w124-sensor>div{width:100%;gap:3px;justify-content:center}
+.w124 .w124-sensor button{min-width:0;flex-shrink:1;width:clamp(15px,3vw,40px);height:clamp(18px,5.4vh,40px);min-height:0!important;font-size:clamp(9px,1.2vw,16px);padding:0}
+.w124 .w124-oval{border-radius:1.4em}.w124 .w124-compact{border-radius:.6em;border-inline:4px solid #728596}.w124 .w124-wide{border-radius:.3em;padding-top:.8em}.w124 .w124-square{border-radius:.2em;border-inline:4px solid #728596}
+.w124 .w124-numbers{background:none;box-shadow:none;border:1px dashed #607282}.w124 .w124-numbers button{width:auto;min-width:22px;padding:0 3px}
+.w124 .w124-latch{position:absolute;border:1px solid var(--mint);background:#294b50;border-radius:.25em .25em 0 0}.w124 .w124-latch.top{width:37%;height:.5em;bottom:100%;left:31.5%}.w124 .w124-latch.right,.w124 .w124-latch.left{width:.5em;height:40%;top:30%}.w124 .w124-latch.right{left:100%}.w124 .w124-latch.left{right:100%}
+.w124 aside{gap:clamp(2px,1vh,8px)}.w124 aside .switches{gap:.3em;flex-wrap:wrap;justify-content:center}.w124 aside .switches small{font-size:.7em;line-height:1.2}.w124 .w124-ref{color:var(--mint);font-size:.72em}.w124 section{transition:none}
+.w124 .w124-bank{padding:.6vw}
+.w124 .w124-number-only{border-style:dashed!important}
+.w124 .w124-number-only .w124-bank{border-style:dashed!important;background:none}
+.w124 .w124-grid button{font-size:clamp(8px,1.05vw,15px)}
+.w124 .w124-grid{width:100%}
+.w124 .w124-stack{flex-direction:column;gap:4px}
+.w124 .w124-stack .w124-bank{flex:1 1 auto!important;padding:3px}
+.w124 .w124-stack .w124-grid button{height:clamp(15px,3.8vh,29px)}
+.w124 .w124-stack .w124-bank-title{margin-bottom:2px}
+.w124 .w124-round{border-radius:50%;aspect-ratio:1;padding:1em;justify-content:center;max-width:95%}
+.w124 .w124-round button{border-radius:50%}
+
+.w124 .shell.w124-pms{display:grid;grid-template-columns:minmax(38px,1fr) minmax(0,5fr) minmax(38px,1fr);grid-template-rows:auto auto;gap:.22em;padding:.35em;min-height:0;max-width:680px}
+.w124 .w124-pms [data-pms=f]{grid-column:2;grid-row:1}
+.w124 .w124-pms [data-pms=m]{grid-column:2;grid-row:2}
+.w124 .w124-pms [data-pms=k]{grid-column:1;grid-row:1/3;align-self:center;border-radius:1em}
+.w124 .w124-pms [data-pms=d]{grid-column:3;grid-row:1/3;align-self:center;border-radius:1em}
+.w124 .w124-pms.w124-flip [data-pms=k]{grid-column:3}
+.w124 .w124-pms.w124-flip [data-pms=d]{grid-column:1}
+.w124 .w124-pms .w124-bank-title{font-size:.72em;line-height:1.05;margin-bottom:.15em}
+.w124 .w124-pms .w124-grid button{height:clamp(15px,3.8vh,29px)}
+.w124 .w124-pms [data-pms=k] .w124-grid button,.w124 .w124-pms [data-pms=d] .w124-grid button{border-radius:50%}
+.w124 .zoom .shell.w124-pms{width:max(155%,800px);max-width:none}
