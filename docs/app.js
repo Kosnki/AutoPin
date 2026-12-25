@@ -1,6 +1,7 @@
 const $=q=>document.querySelector(q), panel=$('#panel'),search=$('input'),list=$('#list')
 let preferred=null,branch=0,ecu=false,num=0,current=null,key='',others=[],index=0
 function draw(){
+ if(renaultProfiles.has(profile[0]))return drawRenault()
  if(w124Profiles.has(profile[0]))return drawW124()
  if(w221Profiles.has(profile[0]))return drawW221()
  if(tahoeProfiles.has(profile[0]))return drawTahoe()
@@ -30,7 +31,7 @@ function switchBank(j){
 function setView(value){
  ecu=value
  document.querySelectorAll('nav button').forEach((el,i)=>el.setAttribute('aria-pressed',String(!!i===ecu)))
- $('#face').textContent=ecu?'Вид на штыри':'Вид на гнёзда'
+ $('#face').textContent=renaultProfiles.get(profile[0])?.sideUnconfirmed?'Сторона не указана':ecu?'Вид на штыри':'Вид на гнёзда'
  $('main').classList.toggle('module',ecu)
  draw();render();reveal()
 }
@@ -64,13 +65,13 @@ function selectPin(i){
  index=match>=0?match:branch<others.length?branch:0
  const previous=current
  ;[current,key]=others[index]||[null,'']
- if((mikasProfiles.has(profile[0])||tahoeProfiles.has(profile[0])||audiProfiles.has(profile[0])||w124Profiles.has(profile[0])||w221Profiles.has(profile[0]))&&current!==previous)mate=false
+ if((mikasProfiles.has(profile[0])||tahoeProfiles.has(profile[0])||audiProfiles.has(profile[0])||w124Profiles.has(profile[0])||w221Profiles.has(profile[0])||renaultProfiles.has(profile[0]))&&current!==previous)mate=false
  render();reveal()
 }
 function cycle(){
  index=(index+1)%others.length
  const [next,nextKey]=others[index]
- if(next!==current&&(mitsubishiProfiles.has(profile[0])||volvoProfiles.has(profile[0])||mikasProfiles.has(profile[0])||tahoeProfiles.has(profile[0])||audiProfiles.has(profile[0])||w124Profiles.has(profile[0])||w221Profiles.has(profile[0])))mate=false
+ if(next!==current&&(mitsubishiProfiles.has(profile[0])||volvoProfiles.has(profile[0])||mikasProfiles.has(profile[0])||tahoeProfiles.has(profile[0])||audiProfiles.has(profile[0])||w124Profiles.has(profile[0])||w221Profiles.has(profile[0])||renaultProfiles.has(profile[0])))mate=false
  current=next;key=nextKey;preferred=current;branch=index;render()
 }
 function choose(p,k=''){
@@ -100,6 +101,7 @@ const guides={
  ДС:'keyed feet',ДД:'keyed ears',ДК:'keyed oxygen'
 }
 function render(){
+ if(renaultProfiles.has(profile[0]))return renderRenault()
  if(w124Profiles.has(profile[0]))return renderW124()
  if(w221Profiles.has(profile[0]))return renderW221()
  if(tahoeProfiles.has(profile[0]))return renderTahoe()
@@ -189,7 +191,7 @@ function filterList(){
   const norm=s=>s.toLowerCase().replace(/[.\s]/g,'')
   for(const el of list.children){
    const entry=el.firstElementChild
-   const id=Number(entry.dataset.ecuId),keyword=lancerProfiles.has(id)?' Lancer 10 Лансер':tahoeProfiles.has(id)?' Шевроле Chevrolet Тахо Tahoe 900':audiProfiles.has(id)?' Ауди Audi А4 Б5 A4 B5':w124Profiles.has(id)?' Mercedes-Benz Мерседес 124 W124':w221Profiles.has(id)?' Mercedes-Benz Мерседес 221 W221':''
+   const id=Number(entry.dataset.ecuId),keyword=lancerProfiles.has(id)?' Lancer 10 Лансер':tahoeProfiles.has(id)?' Шевроле Chevrolet Тахо Tahoe 900':audiProfiles.has(id)?' Ауди Audi А4 Б5 A4 B5':w124Profiles.has(id)?' Mercedes-Benz Мерседес 124 W124':w221Profiles.has(id)?' Mercedes-Benz Мерседес 221 W221':renaultProfiles.has(id)?' Renault Рено '+(catalog.find(c=>c[0]===id)?.[1]||''):''
    el.hidden=!search.value.trim().split(/\s+/).every(v=>norm(entry.textContent+keyword).includes(norm(v)))
   }
   list.scrollTop=0;return
@@ -203,13 +205,13 @@ function filterList(){
   const address=pinName(i),key=pinFavoriteKey(address)
   if(q){
    const lancerAddress=lancerProfiles.get(profile[0])?.addresses.get(i)
-   const addressMatches=(tahoeProfiles.has(profile[0])||audiProfiles.has(profile[0])||w124Profiles.has(profile[0])||w221Profiles.has(profile[0]))?(address.toLowerCase().replace(/\s/g,'')===queryPin||address.toLowerCase().split(/[ /]+/).pop()===queryPin||address.toLowerCase().match(/\d+$/)?.[0]===queryPin):mikasProfiles.has(profile[0])?(address.toLowerCase().replace(/\s/g,'')===queryPin||address.toLowerCase().split(' ')[1]===queryPin):volvoProfiles.has(profile[0])?(address.toLowerCase()===queryPin||String(i>70?i-70:i)===queryPin):banks.length?address.toLowerCase().replace(' ','').endsWith(queryPin):
+   const addressMatches=(tahoeProfiles.has(profile[0])||audiProfiles.has(profile[0])||w124Profiles.has(profile[0])||w221Profiles.has(profile[0])||renaultProfiles.has(profile[0]))?(address.toLowerCase().replace(/\s/g,'')===queryPin||address.toLowerCase().split(/[ /]+/).pop()===queryPin||address.toLowerCase().match(/\d+$/)?.[0]===queryPin):mikasProfiles.has(profile[0])?(address.toLowerCase().replace(/\s/g,'')===queryPin||address.toLowerCase().split(' ')[1]===queryPin):volvoProfiles.has(profile[0])?(address.toLowerCase()===queryPin||String(i>70?i-70:i)===queryPin):banks.length?address.toLowerCase().replace(' ','').endsWith(queryPin):
     String(i)===q||(lancerAddress?.toLowerCase()+'/'+i)===queryPin
    if(!addressMatches&&!(pins[i]||'').toLowerCase().includes(q))continue
   }else if(!favoriteKeys.has(key))continue
   const button=addEl(list,'button','',()=>{closeMenu();selectPin(i)})
   addEl(button,'b',unit+' '+address)
-  button.append(pins[i]||((mitsubishiProfiles.has(profile[0])||volvoProfiles.has(profile[0])||mikasProfiles.has(profile[0])||tahoeProfiles.has(profile[0])||audiProfiles.has(profile[0])||w124Profiles.has(profile[0])||w221Profiles.has(profile[0]))?'Назначение не указано':'Свободно'))
+  button.append(pins[i]||((mitsubishiProfiles.has(profile[0])||volvoProfiles.has(profile[0])||mikasProfiles.has(profile[0])||tahoeProfiles.has(profile[0])||audiProfiles.has(profile[0])||w124Profiles.has(profile[0])||w221Profiles.has(profile[0])||renaultProfiles.has(profile[0]))?'Назначение не указано':'Свободно'))
   favoriteRow(button,key,!q)
  }
  for(const i of menuOrder11()){
@@ -226,6 +228,7 @@ function filterList(){
 }
 function help(){
  if(page)return bookHelp()
+ if(renaultProfiles.has(profile[0]))return renaultHelp()
  if(w124Profiles.has(profile[0]))return w124Help()
  if(w221Profiles.has(profile[0]))return w221Help()
  if(tahoeProfiles.has(profile[0]))return tahoeHelp()
@@ -248,6 +251,7 @@ function help(){
 function goBack(){if(!panel.hidden)closeMenu();else if(reverseState)reverseState.reset();else if(page)return false;else if(current||num||$('.zoom'))clearAll();else return false;return true}
 document.onkeydown=e=>{if(e.key==='Escape')goBack()}
 function ecuMake(c){
+ if(renaultProfiles.has(c[0]))return 'Renault'
  if(w124Profiles.has(c[0])||w221Profiles.has(c[0]))return 'Mercedes-Benz'
  if(tahoeProfiles.has(c[0]))return 'Chevrolet'
  if(audiProfiles.has(c[0]))return 'Audi'
@@ -257,7 +261,7 @@ function ecuMake(c){
  return c[4]===88||wdsCards.has(c[0])?'BMW':'ВАЗ'
 }
 function ecuModels(make){
- if(make==='BMW'||make==='Mitsubishi'||make==='Volvo'||make==='ГАЗ'||make==='Chevrolet'||make==='Audi'||make==='Mercedes-Benz'){search.hidden=false;search.placeholder='Мотор, кузов, блок, период'}
+ if(make==='BMW'||make==='Mitsubishi'||make==='Volvo'||make==='ГАЗ'||make==='Chevrolet'||make==='Audi'||make==='Mercedes-Benz'||make==='Renault'){search.hidden=false;search.placeholder='Мотор, кузов, блок, период'}
  list.replaceChildren()
  for(const [id,name,ctrl,part,n] of catalog.filter(c=>ecuMake(c)===make)){
   const button=addEl(list,'button','',()=>activate(id))
@@ -266,7 +270,7 @@ function ecuModels(make){
   addEl(button,'b',name)
   button.append(ctrl)
   addEl(button,'br','')
-  addEl(button,'small',part+' · '+((lancerProfiles.has(id)||tahoeProfiles.has(id)||audiProfiles.has(id)||w124Profiles.has(id)||w221Profiles.has(id))?n+' позиций':mitsubishiProfiles.has(id)?'3 колодки':n===120||n===80?'2 колодки':n+' конт.'))
+  addEl(button,'small',part+' · '+((lancerProfiles.has(id)||tahoeProfiles.has(id)||audiProfiles.has(id)||w124Profiles.has(id)||w221Profiles.has(id)||renaultProfiles.has(id))?n+' позиций':mitsubishiProfiles.has(id)?'3 колодки':n===120||n===80?'2 колодки':n+' конт.'))
   favoriteRow(button,favoriteKey('ecu',id))
  }
  sortFavoriteRows(list)
@@ -278,8 +282,8 @@ function activate(id){
  $('main').classList.remove('linked')
  if(page||typeof profile==="undefined"||!profile||profile[0]!==id)resetResults()
  leaveBook()
- closeMenu();search.value='';list.textContent='';loadData(id);$('main').classList.toggle('wds',wdsCards.has(id));if(count!==88&&!wdsCards.has(id)&&!mitsubishiProfiles.has(id)&&!volvoProfiles.has(id)&&!mikasProfiles.has(id)&&!tahoeProfiles.has(id)&&!audiProfiles.has(id)&&!w124Profiles.has(id)&&!w221Profiles.has(id))extend9()
- $('main').classList.toggle('bmw',count===88&&!w124Profiles.has(id)&&!w221Profiles.has(id))
+ closeMenu();search.value='';list.textContent='';loadData(id);$('main').classList.toggle('wds',wdsCards.has(id));if(count!==88&&!wdsCards.has(id)&&!mitsubishiProfiles.has(id)&&!volvoProfiles.has(id)&&!mikasProfiles.has(id)&&!tahoeProfiles.has(id)&&!audiProfiles.has(id)&&!w124Profiles.has(id)&&!w221Profiles.has(id)&&!renaultProfiles.has(id))extend9()
+ $('main').classList.toggle('bmw',count===88&&!w124Profiles.has(id)&&!w221Profiles.has(id)&&!renaultProfiles.has(id))
  $('main').classList.toggle('mitsubishi',mitsubishiProfiles.has(id))
  $('main').classList.toggle('volvo',volvoProfiles.has(id))
  $('main').classList.toggle('mikas',mikasProfiles.has(id))
@@ -287,6 +291,7 @@ function activate(id){
  $('main').classList.toggle('audi',audiProfiles.has(id))
  $('main').classList.toggle('w124',w124Profiles.has(id))
  $('main').classList.toggle('w221',w221Profiles.has(id))
+ $('main').classList.toggle('renault',renaultProfiles.has(id))
  const isLancer=lancerProfiles.has(profile[0])
  $('main').classList.toggle('lancer-x',isLancer)
  if(!booting)rememberMake(ecuMake(profile))
@@ -296,10 +301,10 @@ function activate(id){
  $('main').classList.toggle('short',count===6)
  $('main').classList.toggle('multi',!!banks.length)
  $('main').classList.toggle('fifty',count===55)
- $('nav').hidden=volvoProfiles.has(id)
+ $('nav').hidden=volvoProfiles.has(id)||!!renaultProfiles.get(id)?.numberOnly
  $('nav button:first-child').textContent=count===6?'Колодка в косе':banks.length?'Коса':'Колодка ЭБУ в косе'
  $('nav button:last-child').textContent=count===6?'Коммутатор':'ЭБУ'
- $('#face').hidden=count!==81&&count!==55&&count!==88&&!mitsubishiProfiles.has(id)&&!mikasProfiles.has(id)&&!tahoeProfiles.has(id)&&!audiProfiles.has(id)&&!w124Profiles.has(id)&&!w221Profiles.has(id)
+ $('#face').hidden=count!==81&&count!==55&&count!==88&&!mitsubishiProfiles.has(id)&&!mikasProfiles.has(id)&&!tahoeProfiles.has(id)&&!audiProfiles.has(id)&&!w124Profiles.has(id)&&!w221Profiles.has(id)&&!renaultProfiles.has(id)
  $('#heading').textContent=''
  $('#simpleTitle').hidden=true
  $('#simpleTitle').textContent=count===6?'Коммутатор · выводы по схеме':'ЭБУ · 55 контактов по номерам'

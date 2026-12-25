@@ -1,0 +1,47 @@
+.renault #banks{display:block;color:var(--gold);line-height:1.15;text-align:center}
+.renault .bar{margin-bottom:1vh}
+.renault .shell.renault-shell{display:flex;align-items:stretch;gap:1%;height:auto;min-height:23vh;padding:1%;border:2px solid #718695;border-radius:.9em}
+.renault .renault-bank{min-width:0;position:relative;border:1px solid #879eb1;border-radius:.65vw;padding:.55vw;background:linear-gradient(#2b3c4b,#1a2934)}
+.renault .renault-bank-title{display:block;text-align:center;margin-bottom:1vh;color:#d0dde6}
+.renault .renault-grid{display:grid;min-width:0;gap:2px;row-gap:3px;align-content:stretch}
+.renault .renault-grid button,.renault .renault-empty{padding:0;min-width:0;height:clamp(17px,5vh,38px);border-radius:4px;background:#0f2027;color:#9cf4df;border:1px solid #41756f;font:bold clamp(8px,1.05vw,15px) monospace}
+.renault .renault-empty{background:none;border:none}
+.renault .renault-grid button.off{background:#17212b;border-color:#374655;color:#8495a5}
+.renault .renault-grid button.on{background:var(--gold);color:#241706;border-color:#ffe1ad}
+.renault .renault-lever{position:absolute;width:3px;height:40%;top:40%;border-radius:2px;border:1px solid var(--mint);background:#294b50}.renault .renault-lever.left{left:-3px}.renault .renault-lever.right{right:-3px}
+.renault .zoom .shell{width:max(155%,800px)}
+.renault .zoom .renault-grid button{font-size:clamp(11px,1.5vw,16px)}
+.renault .renault-sensor{position:relative;padding:.6em;max-width:95%;border-radius:.5em;gap:3px;margin-top:.35em}
+.renault .renault-sensor>div{width:100%;gap:3px;justify-content:center}
+.renault .renault-sensor button{min-width:0;flex-shrink:1;width:clamp(15px,3vw,40px);height:clamp(18px,5.4vh,40px);min-height:0!important;font-size:clamp(9px,1.2vw,16px);padding:0}
+.renault .renault-oval{border-radius:1.4em}.renault .renault-compact{border-radius:.6em;border-inline:4px solid #728596}.renault .renault-wide{border-radius:.3em;padding-top:.8em}.renault .renault-square{border-radius:.2em;border-inline:4px solid #728596}
+.renault .renault-numbers{background:none;box-shadow:none;border:1px dashed #607282}.renault .renault-numbers button{width:auto;min-width:22px;padding:0 3px}
+.renault .renault-latch{position:absolute;border:1px solid var(--mint);background:#294b50;border-radius:.25em .25em 0 0}.renault .renault-latch.top{width:37%;height:.5em;bottom:100%;left:31.5%}.renault .renault-latch.right,.renault .renault-latch.left{width:.5em;height:40%;top:30%}.renault .renault-latch.right{left:100%}.renault .renault-latch.left{right:100%}
+.renault aside{gap:clamp(2px,1vh,8px)}.renault aside .switches{gap:.3em;flex-wrap:wrap;justify-content:center}.renault aside .switches small{font-size:.7em;line-height:1.2}.renault .renault-ref{color:var(--mint);font-size:.72em}.renault section{transition:none}
+.renault .renault-bank{padding:.6vw}
+.renault .renault-number-only{border-style:dashed!important}
+.renault .renault-number-only .renault-bank{border-style:dashed!important;background:none}
+.renault .renault-grid button{font-size:clamp(8px,1.05vw,15px)}
+.renault .renault-grid{width:100%}
+.renault .renault-stack{flex-direction:column;gap:4px}
+.renault .renault-stack .renault-bank{flex:1 1 auto!important;padding:3px}
+.renault .renault-stack .renault-grid button{height:clamp(15px,3.8vh,29px)}
+.renault .renault-stack .renault-bank-title{margin-bottom:2px}
+.renault .renault-round{border-radius:50%;aspect-ratio:1;padding:1em;justify-content:center;max-width:95%}
+.renault .renault-round button{border-radius:50%}
+
+
+.renault .renault-bank-title{font-size:.83em;line-height:1.05;margin-bottom:.3em}
+.renault .renault-grid button{height:clamp(14px,4.3vh,33px);font-size:clamp(7px,1vw,13px)}
+.renault .renault-bank{padding:.3em;min-width:0}
+.renault .renault-grid{gap:2px}
+.renault .renault-round{border-radius:50%;padding:.55em .28em}
+.renault .renault-rect{border-radius:.5em}
+.renault .renault-latch.bottom{width:37%;height:.5em;top:100%;left:31.5%}
+.renault .renault-sensor button:disabled{opacity:.5}
+.renault .renault-grid button{overflow:hidden;white-space:nowrap;line-height:1}
+.renault aside .renault-numbers button{max-width:95%;white-space:nowrap;font-size:clamp(8px,1.05vw,13px)}
+.renault .renault-number-only .renault-bank{border-style:dashed}
+@media(max-height:420px){.renault .renault-grid button{height:clamp(11px,3.8vh,19px)}.renault .renault-bank-title{font-size:.7em}}
+.renault .renault-obd{clip-path:polygon(0 0,100% 0,91% 100%,9% 100%);background:linear-gradient(#2d3f4b,#1d2b37);padding:.6em 10%;border-radius:0;border-top:2px solid #718695;max-width:100%}
+.renault .renault-obd button{width:clamp(12px,2.1vw,30px);height:clamp(16px,4.8vh,35px)}
