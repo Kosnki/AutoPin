@@ -3,7 +3,7 @@ const ecuProfiles=new Map();
 const ecuRange=(a,b,p='')=>Array.from({length:b-a+1},(_,i)=>p+(a+i));
 const ecuRows=(n,w,p='')=>Array.from({length:Math.ceil(n/w)},(_,i)=>ecuRange(i*w+1,Math.min(n,(i+1)*w),p));
 function ecuDefine(d){
- d.id=Number(d.id);if(!['Ford','Chevrolet','Hyundai','Kia','Jeep','Mercedes-Benz','Volkswagen','Skoda','Opel','Toyota','Nissan','Subaru','Lada'].includes(d.make))throw Error('ECU make '+d.make);d.addresses=d.groups.flatMap(g=>g.rows.flat()).filter(a=>a!==null&&a!==undefined&&a!=='').map(String);d.n=d.addresses.length;
+ d.id=Number(d.id);if(!['Ford','Chevrolet','Hyundai','Kia','Jeep','Mercedes-Benz','Volkswagen','Skoda','Opel','Toyota','Nissan','Subaru','Lada','BMW'].includes(d.make))throw Error('ECU make '+d.make);d.addresses=d.groups.flatMap(g=>g.rows.flat()).filter(a=>a!==null&&a!==undefined&&a!=='').map(String);d.n=d.addresses.length;
  if(new Set(d.addresses).size!==d.n||ecuProfiles.has(d.id))throw Error('ECU duplicate addresses/profile '+d.id);
  d.assignments=d.assignments||{};d.sensors=d.sensors||[];d.unused=d.unused||[];
  ecuProfiles.set(d.id,d);catalog.push([d.id,d.name,d.ecu,d.sheet,d.n]);references[d.id]=d.doc;
@@ -22,7 +22,7 @@ function drawEcuMap(){
  if(d.sideUnconfirmed&&!d.numberOnly){$('nav button:first-child').textContent='Зеркально';$('nav button:last-child').textContent='По рисунку';$('#face').textContent='Сторона не указана'}
  addEl(bar,'small',d.sheet+' · '+(d.numberOnly?'Номера по схеме, вид торца не подтверждён':d.sideUnconfirmed?'Торец по рисунку · сторона не подписана':(d.faceLabel||'Расположение по заводскому рисунку'))).className='ecu-map-note';
  shell.className='shell ecu-map-shell '+(d.numberOnly?'ecu-map-number-only':'')+(d.stack?' ecu-map-stack':'');shell.style.maxWidth='';shell.replaceChildren();
- const wideToyota=d.make==="Toyota"&&d.id>=459100&&d.id<=459799;
+ const wideToyota=(d.make==="Toyota"&&d.id>=459100&&d.id<=459799)||d.make==="BMW";
  const widths=d.groups.map(g=>wideToyota&&g.physical?g.physical.cols:Math.max(...g.rows.map(r=>r.length)));
  const denseWidth=(d.stack?Math.max(...widths):widths.reduce((x,y)=>x+y,0))*(wideToyota?23:16)+d.groups.length*14+18;
  shell.style.setProperty('--ecu-min-width',Math.max(0,denseWidth)+'px');
