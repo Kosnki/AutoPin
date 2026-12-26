@@ -68,9 +68,11 @@ function plugFace(p){
  let hint=guide.startsWith('keyed')?'Ключ сверху':guide==='lowerkey'?'Ключ снизу':guide?(mate?'Паз ':'Защёлка ')+where[guide.split(' ')[0]]:''
  const typ=banks.length||count===55
  if(configurable)hint=guide?'Моя метка · '+where[guide]:'Задать защёлку'
- else if(hint&&typ)hint+=' · тип.'
+ else if(hint&&typ&&!p.faceEvidence)hint+=' · тип.'
  if(!hint)hint=relay?'По номерам клемм':stud?'Клеммы':name==='OBD-II'?'Узкая грань сверху':'+ питание · У управление'
  let html='<strong class="'+(connectorTitle9(p).length>20?'long9':'')+'">'+connectorTitle9(p)+'</strong><small>'+p.title+'</small>'
+ if(!p.faceEvidence&&!p.fig&&!relay&&!stud&&!p.rvrMpi&&name!=='OBD-II'&&!configurable)hint+=' · типовая форма, сверить корпус'
+ if(p.faceEvidence&&p.faceEvidenceText)hint=p.faceEvidenceText
  if(p.faceNote)hint=p.faceNote
  if(p.fig)hint=mate&&p.body==='diamond oxygen'?'Ключ слева':p.hint
  const mitsubishi=mitsubishiProfiles.has(profile[0])
@@ -79,6 +81,7 @@ function plugFace(p){
  const pinColumns=mitsubishi&&columns>5?' style="--pin-columns:'+columns+'"':''
  html+='<div class="'+cls+'"'+pinColumns+'>'+(guide?'<i></i>':'')+rows.map(r=>'<div>'+r.map(k=>k==='–'?'<span></span>':'<button class="'+(k===key?'on':p.links[k]?'':'off')+'" onclick="choose(current,\''+k+'\')">'+label(p,k)+'</button>').join('')+'</div>').join('')+'</div>'
  html+='<div class="switches"><button id="mate" aria-pressed="'+mate+'" onclick="flipMate()">'+(mate?'Ответная часть':'Коса')+' ⇄</button>'+(configurable?'<button class="adjust" onclick="moveLock()">'+hint+' ↻</button>':'<small class="guide">'+hint+'</small>')+'</div>'
+ if(p.faceEvidence)html+='<a class="ecu-map-ref" href="'+p.faceEvidence+'">Источник формы</a>'
  if(p.mpiVariants)return html+rvrMpiBranch(p)
  if(p.variants9)return html+'<div class="branch"><button onclick="nextPanel9()">Ветвь '+(p.variants9.indexOf(p)+1)+' из '+p.variants9.length+' →</button></div>'
  return html+'<div class="branch">'+(others.length>1?'<button onclick="cycle()">Ветвь '+(index+1)+' из '+others.length+'　→</button>':'')+'</div>'

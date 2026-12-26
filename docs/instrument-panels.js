@@ -248,7 +248,7 @@ function showInstrumentConnector(cells,panel,connector){
   housing.appendChild(terminal)
   terminals.set(id,terminal)
  }))
- addEl(cells,'small',layout?'Расположение выводов по рисунку в источнике.':'Условный вид. Сверяйте обозначения и расположение на корпусе.').className='instrument-orientation'
+ addEl(cells,'small',panel.auditConnectorNote||(layout?'Расположение выводов по рисунку в источнике.':'Условный вид. Сверяйте обозначения и расположение на корпусе.')).className='instrument-orientation'
  $('#info').textContent=layout?'Выберите вывод на схеме колодки.':'Выберите вывод по его обозначению.'
 }
 
