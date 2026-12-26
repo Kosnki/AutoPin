@@ -126,4 +126,25 @@ function astraJ(id,lde){
 }
 astraJ(454004,true);
 astraJ(454005,false);
+const canDoc='https://www.scribd.com/document/742887920/2010-Opel-Astra-1-6L-at-Data-Communications-EWD';
+const e78Draw='https://www.mk3.com/images/uploaded/pdf/IO_TERMINAL_pdf/GM_ECUS.pdf#page=14';
+const lujRows1=[r(1,14),r(15,28),r(29,42),r(43,56)].map(row=>row.map(X1));
+const lujRows2=[r(1,16),r(17,32),r(33,52),r(53,72)].map(row=>row.map(X2));
+const lujAssign={
+ 'X1/19':'Питание зажигания/run-crank · LUJ P1682/P0560',
+ 'X1/20':'Постоянное питание · LUJ P0560/P0562',
+ 'X1/29':'CAN High GMLAN · D-BU · цепь 2500',
+ 'X1/43':'CAN Low GMLAN · WH · цепь 2501',
+ 'X1/52':'Управление индикатором MIL · подтверждено DTC P0650',
+ 'X2/13':'Питание ЭБУ, цепь после главного реле · P1682/P0560/P0562',
+ 'X2/28':'Питание ЭБУ, цепь после главного реле · P1682/P0560/P0562',
+ 'X2/73':'Масса ЭБУ · LUJ P0560/P0562'
+};
+ecuDefine({id:454006,make:'Opel',name:'Astra J · A14NET LUJ · 1.4 Turbo (частично)',ecu:'ACDelco E78 · подтверждённые цепи',sheet:'Astra J GM SI · LUJ · неполная карта',doc:j14+'schematic_and_routing_diagrams/engine_controls_schematics_luj/',groups:[{label:'X1 · 56',rows:lujRows1},{label:'X2 · 73',rows:[[...lujRows2[0],null,null,null,X2(73)],[...lujRows2[1],null,null,null,null],lujRows2[2],lujRows2[3]],physical:{cols:20,lines:4,height:4,cells:[[X2(73),1,17,2,4],...lujRows2.flatMap((row,i)=>row.map((p,j)=>[p,i+1,j+1,1,1]))]}}],view:'component',sideUnconfirmed:true,assignments:lujAssign,buses:[[X2(13),X2(28)]],sensors:[
+ C('Диагностический разъём X84','EWD 2296082 · общая CAN-шина',[[6,X1(29),'CAN High · 2500'],[14,X1(43),'CAN Low · 2501']]),
+ C('Блок ABS K17','EWD 2296076 · общая CAN-шина',[[12,X1(29),'CAN High · 2500'],[10,X1(43),'CAN Low · 2501']]),
+ C('Промежуточный разъём X110 · KL9','EWD 2296076 · со Start/Stop',[[14,X1(29),'CAN High · 2500'],[13,X1(43),'CAN Low · 2501']]),
+ C('Промежуточный разъём X110 · без KL9','EWD 2296076 · без Start/Stop',[[8,X1(29),'CAN High · 2500'],[7,X1(43),'CAN Low · 2501']]),
+ log('Питание от главного реле KR75','P1682/P0560 · общая цепь, точная колодка не подтверждена',[['Питание 1',X2(13),'Защищённое питание ЭБУ'],['Питание 2',X2(28),'Защищённое питание ЭБУ']])
+ ],note:'Частичная карта: только цепи, явно подтверждённые для Astra J LUJ. Торцы X1/X2 по производителю оборудования для E78, защёлка неизвестна, третья колодка и назначение прочих выводов по данному исполнению ещё не подтверждены. Не копировать распиновку Cruze с тем же мотором: жгуты могут отличаться. P0685 упоминает X2/3 и X2/5 как питание вопреки P1682/P0560; спорные адреса не внесены. Сверить маркировку ЭБУ и модельный год.',sources:[['Astra J EWD 2010 · CAN, листы 2296076 и 2296082',canDoc],['GM SI — питание P1682',j14+'other_information/dtc_p1682_luj/'],['GM SI — питание/масса P0560',jElec+'dtc_p0560/'],['GM SI — питание/масса P0562',jElec+'dtc_p0562/'],['GM SI — индикатор MIL P0650',j14+'other_information/dtc_p0650_luj/'],['E78 — торец по производителю оснастки IoTerminal',e78Draw],['Подтверждение модели E78 A14NET в каталоге Alientech','https://www.alientech-to.it/en/news/software-updates/773-aggiornamento-driver-ecm-titanium']]});
 })();
