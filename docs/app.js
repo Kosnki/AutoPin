@@ -126,18 +126,17 @@ function render(){
  title=key?t||'Нет подключения на схеме':'Выбери контакт справа'
  badge=key?(num?unit+' '+pinName(num):connectorTitle9(p)+' · '+label(p,key)):''
  desc=!key?p.title:!n?'Колодка '+p.name:typeof n==='number'?connectorTitle9(p)+'　↔　контакт '+label(p,key):connectorTitle9(p)+' · '+label(p,key)+'　↔　'+n+(shared.length?' · общая цепь с ЭБУ '+shared.join(', '):' · без прямого вывода ЭБУ')
- if(count===88)desc=p.title+' · '+(key?'контакт '+label(p,key)+' · ':'')+(p.fig?'вид по ETM':'форма условная')+(profile[0]>5200?' · по 328i':profile[0]===3120?' · по 325i':'')
+ if(count===88)desc=p.title+' · '+(key?'контакт '+label(p,key)+' · ':'')+(p.fig?'вид по ETM':'форма условная')+(profile[0]===5220||profile[0]===5225?' · ECE ETM 1998':profile[0]>5200?' · по 328i':profile[0]===3120?' · по 325i':'')
  if(p.adapter&&key)desc='Переходник · проверь совместимость ЭБУ и прошивки'
  if(!mitsubishiProfiles.has(profile[0])&&p.name==='Катушка'&&key&&typeof n==='number')title='Модуль зажигания · '+label(p,key)+(n===5?' · цилиндры 1 и 4':' · цилиндры 2 и 3')
  if(banks.length&&p.name.startsWith('Форсунка'))desc='По цепям · + питание, У управление • '+(num?pinName(num):'от реле')
- if(n==='Сверить по жгуту'||(profile[0]===52&&num===48)){
-  desc='Схема №52 относит к 48 и ДПКВ, и массу датчиков. Проверь жгут.'
- }
+ if(n==='Сверить по жгуту'){desc='Цепь требует сверки по жгуту.'}
+ if(profile[0]===52&&num===48){desc='ТИ 3100.25100.12021, рис.35–37, 41: ДПКВ B и общий ДМРВ/ДПДЗ/ДТОЖ к 48.'}
  }else if(num){
  badge=unit+' '+pinName(num)
- title=pins[num]||(count===88?'Нет назначения в выбранном ETM':banks.length?'Адрес не используется':'Нет подключения по схеме')
+ title=pins[num]||(auditUnused[num]?.text||'Назначение не подтверждено')
  desc=count===88?'X6000 · '+profile[2]+' · сверить исполнение':pins[num]?'Цепь жгута без отдельной колодки датчика':count===81&&other[num]?other[num]+' — в других исполнениях':'На выбранной схеме провод отсутствует'
- side='<strong>'+(pins[num]?'Цепь жгута':count===88?'Нет данных':banks.length?'Нет цепи':'Свободно')+'</strong><small>Пин '+pinName(num)+' · '+profile[1]+'</small>'
+ side='<strong>'+(pins[num]?'Цепь жгута':auditUnused[num]?'Не используется':'Нет подтверждённых данных')+'</strong><small>Пин '+pinName(num)+' · '+profile[1]+'</small>'+(auditUnused[num]?'<a class="ecu-map-ref" href="'+auditUnused[num].url+'">Заводская таблица</a>':'')
  }
  if(mitsubishiProfiles.has(profile[0])){
   const wire=mitsubishiProfiles.get(profile[0]).wires?.[num]
@@ -194,7 +193,7 @@ function filterList(){
   const norm=s=>s.toLowerCase().replace(/[.\s]/g,'')
   for(const el of list.children){
    const entry=el.firstElementChild
-   const id=Number(entry.dataset.ecuId),keyword=lancerProfiles.has(id)?' Lancer 10 Лансер':tahoeProfiles.has(id)?' Шевроле Chevrolet Тахо Tahoe 900':audiProfiles.has(id)?' Ауди Audi А4 Б5 A4 B5':w124Profiles.has(id)?' Mercedes-Benz Мерседес 124 W124':w221Profiles.has(id)?' Mercedes-Benz Мерседес 221 W221':ecuProfiles.has(id)?(' '+ecuProfiles.get(id).make+' '+({'Ford':'Форд Фокус','Chevrolet':'Шевроле Круз','Hyundai':'Хёндай Хендай Солярис','Kia':'Киа Рио','Jeep':'Джип Гранд Чероки Grand Cherokee WJ WG VM531','Mercedes-Benz':'Мерседес C класс','Volkswagen':'Фольксваген VW','Skoda':'Шкода Škoda','Opel':'Опель Астра','Toyota':'Тойота Королла'}[ecuProfiles.get(id).make]||'')+' '+(catalog.find(c=>c[0]===id)?.[1]||'')+' '+({passat:'Пассат',tiguan:'Тигуан',polo:'Поло',transporter:'Транспортер Транспортёр',octavia:'Октавия'}[(catalog.find(c=>c[0]===id)?.[1]||'').toLowerCase().split(/[^a-z]+/).find(x=>['passat','tiguan','polo','transporter','octavia'].includes(x))]||'')):renaultProfiles.has(id)?' Renault Рено '+(catalog.find(c=>c[0]===id)?.[1]||''):''
+   const id=Number(entry.dataset.ecuId),keyword=lancerProfiles.has(id)?' Lancer 10 Лансер':tahoeProfiles.has(id)?' Шевроле Chevrolet Тахо Tahoe 900':audiProfiles.has(id)?' Ауди Audi А4 Б5 A4 B5':w124Profiles.has(id)?' Mercedes-Benz Мерседес 124 W124':w221Profiles.has(id)?' Mercedes-Benz Мерседес 221 W221':ecuProfiles.has(id)?(' '+ecuProfiles.get(id).make+' '+({'Ford':'Форд Фокус','Chevrolet':'Шевроле Круз','Hyundai':'Хёндай Хендай Солярис','Kia':'Киа','Jeep':'Джип Гранд Чероки Grand Cherokee WJ WG VM531','Mercedes-Benz':'Мерседес C класс','Volkswagen':'Фольксваген VW','Skoda':'Шкода Škoda','Opel':'Опель Астра','Toyota':'Тойота Королла','Nissan':'Ниссан','Subaru':'Субару'}[ecuProfiles.get(id).make]||'')+' '+(catalog.find(c=>c[0]===id)?.[1]||'')+' '+({passat:'Пассат',tiguan:'Тигуан',polo:'Поло',transporter:'Транспортер Транспортёр',octavia:'Октавия',rio:'Рио',sportage:'Спортейдж Спортедж Спортаж',x:'Икс Трейл Х Трейл Х-Трейл Икстрейл Икс-Трейл X-Trail XTrail',forester:'Форестер Форэстер'}[(catalog.find(c=>c[0]===id)?.[1]||'').toLowerCase().split(/[^a-z]+/).find(x=>['passat','tiguan','polo','transporter','octavia','rio','sportage','x','forester'].includes(x))]||'')):renaultProfiles.has(id)?' Renault Рено '+(catalog.find(c=>c[0]===id)?.[1]||''):''
    el.hidden=!search.value.trim().split(/\s+/).every(v=>norm(entry.textContent+keyword).includes(norm(v)))
   }
   list.scrollTop=0;return
@@ -262,6 +261,7 @@ function helpDetails(){
  }
  panel.hidden=false;search.hidden=true
  list.innerHTML='<b>'+profile[1]+' · '+profile[2]+'</b><p>'+profile[3]+'</p><p>Источник • '+(references[profile[0]]||'Diagnoz-Avto.ru / avto / shems_info.php?id='+profile[0])+'</p><p>'+(count===88?'X6000 · ряды 1–28, 29–55 и 56–88. По схеме Perfect Power BMW140, с проводов контакт 1 слева вверху, со стороны гнёзд справа. Формы и ориентация датчиков условны, сверяй литые номера.':banks.length?'Сверь маркировку X1 и X2 либо X1.1 и X1.2. На М74 со стороны блока X1 начинается с M4, X2 с A1. На М86 показана схема выводов 21129 с пропусками. Размеры и форма крепежа условны.':count===81?'Вид на гнёзда косы — 1 и 2 вверху слева. На штырях ЭБУ сверху 4 и 5. Справа по умолчанию колодка косы. Бирюзовый выступ — защёлка или ключ по подписи.':count===55?'Колодка косы по схеме RamBase 55 pin. Вывод 1 снизу справа, 55 сверху слева. На ЭБУ вид зеркальный. Справа типовые формы датчиков, проверь буквы и ключ на своём разъёме.':'Только зажигание карбюраторной 2110. Коммутатор №12, распределитель №18 и катушка №19. Показаны номера выводов, не геометрия.')+'</p><p>Справа нажми «Коса ⇄» для вида на ответную часть. Разворот зеркальный, номера сохраняются. Типовые корпуса и ключи могут отличаться. Если положение фиксатора не подтверждено, «Задать защёлку» ставит личную метку в положении косы. Нажатия меняют сторону и убирают её. Метка сохраняется на устройстве для конкретной проводки. Форма зажимов на основном блоке условная.</p><p>Золотая рамка — общая цепь. S — соединение в жгуте. Ветвь сохраняется при переходе между пинами. Сброс очищает выбор.</p><p>Проверяй номер блока и исполнение косы. Покрыты основные цепи двигателя. Не подавай напряжение на контакты для проверки.</p>'
+ for(const [url,label] of auditLegacySources){const a=addEl(list,'a',label);a.href=url;a.style.display='block';a.style.color='var(--mint)'}
  list.scrollTop=0
 }
 function goBack(){if(!panel.hidden)closeMenu();else if(reverseState)reverseState.reset();else if(page)return false;else if(current||num||$('.zoom'))clearAll();else return false;return true}
@@ -278,7 +278,7 @@ function ecuMake(c){
  return c[4]===88||wdsCards.has(c[0])?'BMW':'ВАЗ'
 }
 function ecuModels(make){
- if(make==='BMW'||make==='Mitsubishi'||make==='Volvo'||make==='ГАЗ'||make==='Chevrolet'||make==='Audi'||make==='Mercedes-Benz'||make==='Renault'||['Ford','Kia','Hyundai','Jeep','Volkswagen','Skoda','Opel','Toyota'].includes(make)){search.hidden=false;search.placeholder='Мотор, кузов, блок, период'}
+ if(make==='BMW'||make==='Mitsubishi'||make==='Volvo'||make==='ГАЗ'||make==='Chevrolet'||make==='Audi'||make==='Mercedes-Benz'||make==='Renault'||['Ford','Kia','Hyundai','Jeep','Volkswagen','Skoda','Opel','Toyota','Nissan','Subaru'].includes(make)){search.hidden=false;search.placeholder='Мотор, кузов, блок, период'}
  list.replaceChildren()
  for(const [id,name,ctrl,part,n] of catalog.filter(c=>ecuMake(c)===make)){
   const button=addEl(list,'button','',()=>activate(id))
@@ -300,6 +300,7 @@ function activate(id){
  if(page||typeof profile==="undefined"||!profile||profile[0]!==id)resetResults()
  leaveBook()
  closeMenu();search.value='';list.textContent='';loadData(id);$('main').classList.toggle('wds',wdsCards.has(id));if(count!==88&&!wdsCards.has(id)&&!mitsubishiProfiles.has(id)&&!volvoProfiles.has(id)&&!mikasProfiles.has(id)&&!tahoeProfiles.has(id)&&!audiProfiles.has(id)&&!w124Profiles.has(id)&&!w221Profiles.has(id)&&!renaultProfiles.has(id)&&!ecuProfiles.has(id))extend9()
+ auditLegacyVaz(id)
  $('main').classList.toggle('bmw',count===88&&!w124Profiles.has(id)&&!w221Profiles.has(id)&&!renaultProfiles.has(id)&&!ecuProfiles.has(id))
  $('main').classList.toggle('mitsubishi',mitsubishiProfiles.has(id))
  $('main').classList.toggle('volvo',volvoProfiles.has(id))
