@@ -11,7 +11,7 @@ function body153(c,p){
  c('Главное реле J271','T40',3,[[6,b(69),'Управление (вывод реле 85)','sw/gr']]);
  c('Генератор C','T2', '2,6',[[2,b(46),'DFM через T8/1','bl/ws → br/rt']]);
  c('Электромагнитная муфта компрессора N421','T2cf',6,[[1,null,'Питание через T14a/2','ws/rt'],[2,b(51),'Управление через T14a/11','vi/rt → bl/rt']]);
- c('Рулевая колонка J527','T16l',6,[[5,b(45),'Круиз-контроль','sw/ws']]);
+ c('Рулевая колонка J527','T16',6,[[5,b(45),'Круиз-контроль','sw/ws']]);
  c('Дроссельная заслонка J338','T6x',7,[[1,a(24),'Сигнал G187','bl/gn'],[2,a(12),'Опорное питание','sw/gn'],[3,a(16),'Электродвигатель G186','vi'],[4,a(41),'Сигнал G188','gn/ge'],[5,a(17),'Электродвигатель G186','br/vi'],[6,a(44),'Масса датчика','vi/br']]);
  c('Регулирующая заслонка J808','T5z',7,[[1,a(29),'Питание потенциометра G584','rt/bl'],[2,a(43),'Сигнал G584','gn/gr'],[3,a(13),'Масса 220','br/bl'],[4,a(60),'Мотор V380','bl/ws'],[5,a(45),'Мотор V380','sw/ws']]);
  c('Давление топлива G247','T3ck',7,[[1,a(13),'Масса 220','br/bl'],[2,a(40),'Сигнал','gr/bl'],[3,a(29),'Опорное питание D101','rt/bl']]);
@@ -42,6 +42,7 @@ function body154(c,p){
  body153((name,ref,sheet,entries)=>{
   if(name==='Генератор C')return;
   if(name==='Реле дополнительной помпы J496')ref='T5d';
+  if(name==='Рулевая колонка J527')ref='T16l';
   if(name==='Датчик давления/температуры наддува G31/G299'||name==='Давление/температура наддува G31/G299')entries=entries.map(([i,n,t,w])=>[i,n,t.replace('трек 93','трек 107'),w]);
   if(name==='Электромагнитная муфта компрессора N421')entries=entries.map(([i,n,t,w])=>[i,n,t,w]);
   if(name==='Датчик сцепления G476')entries=entries.map(([i,n,t,w])=>i===4?[4,b(20),'Цепь B478, также T94/86','vi/sw']:[i,n,t,w]);
@@ -66,7 +67,7 @@ function body117(c,p){
   if(skip.includes(name))return;
   if(name.startsWith('Катушка'))sheet=7;
   else if(name==='Главное реле J271')sheet='3,8';
-  else if(name==='Рулевая колонка J527'||name==='Дроссельная заслонка J338')sheet=8;
+  else if(name==='Рулевая колонка J527'||name==='Дроссельная заслонка J338'){sheet=8;if(name==='Рулевая колонка J527')ref='T16l';}
   else if(['Давление топлива G247','Датчик распредвала G40','Давление/температура впуска G71/G42','Давление/температура наддува G31/G299','Температура на выходе радиатора G83','Педаль акселератора G79/G185'].includes(name)){sheet=9;if(name==='Давление/температура наддува G31/G299')entries=entries.map(([i,n,t,w])=>[i,n,t.replace('трек 93','трек 111'),w]);}
   else if(['Датчик коленвала G28','Температура ОЖ G62','Датчик детонации G61','Лямбда-зонд до катализатора G39/Z19','Лямбда-зонд после катализатора G130/Z29'].includes(name)){sheet=10;if(name==='Датчик детонации G61')entries=entries.map(([i,n,t,w])=>[i,n,t,w.split(' или ')[0]]);}
   else if(name.startsWith('Форсунка')){sheet=11; entries=entries.map(([i,n,t,w])=>[n===a(33)||n===a(49)||n===a(34)||n===a(48)?1:2,n,t,w.split(' или ')[0]]);}
@@ -120,5 +121,39 @@ function body6(c,p){
  p(a(8),'В ранней версии также масса G40 через D108');
 }
 profile(451405,'Tiguan I 5N · 1.4 TSI BWK · с 11.2007',6,80,body6);
+function body167(c,p){
+ body153((name,ref,sheet,entries)=>{
+  if(name==='Давление/температура наддува G31/G299'){sheet=8;entries=entries.map(([i,n,t,w])=>[i,n,t.replace(' через трек 93',''),w]);}
+  if(name==='Датчик детонации G61'||name==='Температура на выходе радиатора G83'||name==='Датчик нейтрали КПП G701'){sheet=9;if(name==='Датчик детонации G61')entries=entries.map(([i,n,t,w])=>[i,n,t,w.split(' или ').pop()]);}
+  if(name==='Реле дополнительной помпы J496'){ref='T5d';entries=entries.map(([i,n,t,w])=>i===5?[i,n,t,'ws/rt или rt']:[i,n,t,w]);}
+  if(name==='Датчик сцепления G476'||name==='Выключатель стоп-сигнала F/F47'){sheet=14;if(name==='Выключатель стоп-сигнала F/F47')entries=entries.map(([i,n,t,w])=>i===4?[i,n,'Питание','bl/rt']:[i,n,t,w]);}
+  if(name==='Педаль акселератора G79/G185')sheet=12;
+  if(name.includes('Лямбда-зонд'))sheet=13;
+  if(name.includes('N80')||name.includes('N205'))sheet=11;
+  if(name.includes('N249'))entries=entries.map(([i,n,t,w])=>[i,n,t,'2'==i?'ge/rt':w]);
+  if(name.includes('N276'))sheet=10;
+  if(name==='Форсунка 4')entries=entries.map(([i,n,t,w])=>[i,n,t,w.split(' или ').pop()]);
+  c(name,ref,sheet,entries);
+ },p);
+}
+profile(451406,'Tiguan I 5N · 1.4 TSI CTHA/CTHD · с 05.2013',167,1368,body167);
+function body168(c,p){
+ body154((name,ref,sheet,entries)=>{
+  if(name.startsWith('Катушка'))sheet=7;
+  if(name==='Электромагнитная муфта компрессора N421'||name==='Рулевая колонка J527')sheet=6;
+  if(name==='Давление/температура наддува G31/G299'){sheet=9;entries=entries.map(([i,n,t,w])=>[i,n,t.replace(' через трек 107',''),w]);}
+  if(name==='Реле дополнительной помпы J496'){ref='T10b';entries=entries.map(([i,n,t,w])=>i===5?[i,n,t,'ws/rt или rt']:[i,n,t,w]);}
+  if(name.includes('N249'))entries=entries.map(([i,n,t,w])=>[i,n,t,'2'==i?'ge/rt':w]);
+  if(name.includes('N80')||name.includes('N205'))sheet=12;
+  if(name==='Форсунка 4')entries=entries.map(([i,n,t,w])=>[i,n,t,w.split(' или ').pop()]);
+  if(name==='Датчик детонации G61')entries=entries.map(([i,n,t,w])=>[i,n,t,w.split(' или ').pop()]);
+  if(name.includes('Лямбда-зонд'))sheet=14;
+  if(name==='Педаль акселератора G79/G185')sheet=13;
+  if(name==='Выключатель стоп-сигнала F/F47')entries=entries.map(([i,n,t,w])=>i===4?[i,n,'Питание','bl/rt']:[i,n,t,w]);
+  c(name,ref,sheet,entries);
+ },p);
+ c('Датчик давления вакуумного усилителя G294','T4bn',10,[[1,b(14),'Масса','br/ws'],[3,b(58),'Питание 5 В','rt/br'],[4,b(13),'Сигнал','br/gn']]);
+}
+profile(451407,'Tiguan I 5N · 1.4 TSI CTHA/CTHD · Start/Stop с 05.2013',168,1385,body168);
 })();
 
