@@ -231,15 +231,11 @@ function filterList(){
 }
 function help(){
  helpDetails()
- // Inform users and allow future anonymous launch statistics to be disabled.
+ // Retain the privacy notice without an in-app statistics switch.
  if(!window.AutoPinLaunchStats)return
- const stats=window.AutoPinLaunchStats
  addEl(list,'b','Конфиденциальность')
  addEl(list,'p','АвтоПин отправляет один обезличенный сигнал о запуске на собственный счётчик Cloudflare. В базе хранится только количество запусков за день отдельно для Android и веба. Номера пинов, выбранные схемы и личные данные из приложения не передаются. Статистика закрыта; офлайн-запуски будут отправлены при следующем доступном соединении (Android — при следующем входе в приложение).')
  const privacy=addEl(list,'a','Политика конфиденциальности Cloudflare');privacy.href='https://www.cloudflare.com/privacypolicy/';privacy.style.display='block';
- const btn=addEl(list,'button','',()=>{stats.setEnabled(!stats.enabled());update()})
- function update(){btn.textContent='Статистика запусков: '+(stats.enabled()?'включена':'выключена');btn.setAttribute('aria-pressed',String(stats.enabled()));if(stats.privateSignal()){btn.disabled=true;btn.title='Отключена настройками конфиденциальности браузера'}}
- update()
 }
 function helpDetails(){
  if(page)return bookHelp()
