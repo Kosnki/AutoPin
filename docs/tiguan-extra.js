@@ -88,5 +88,37 @@ function body117(c,p){
  c('Датчик давления вакуумного усилителя G294','T4bn',13,[[1,b(14),'Масса','br/ws'],[3,b(58),'Питание 5 В','rt/br'],[4,b(13),'Сигнал','br/gn']]);
 }
 profile(451404,'Tiguan I 5N · 1.4 TSI CAXA · Start/Stop с 08.2010',117,905,body117);
+function body6(c,p){
+ body153((name,ref,sheet,entries)=>{
+  if(name==='Датчик нейтрали КПП G701')return;
+  if(name==='Генератор C')ref='T2xy';
+  if(name==='Рулевая колонка J527'){ref='T20d';entries=entries.map(([i,n,t,w])=>[13,n,t,w]);}
+  if(name==='Электромагнитная муфта компрессора N421')entries=entries.map(([i,n,t,w])=>[i,n,t,i===2?'vi/rt':w]);
+  if(name==='Датчик распредвала G40')entries=entries.map(([i,n,t,w])=>[i,n,t,({1:'sw/gr',2:'gn/vi',3:'sw (поздняя версия)'})[i]]);
+  if(name==='Дроссельная заслонка J338')entries=entries.map(([i,n,t,w])=>[i,n,t,i===2?'sw/bl (в зависимости от комплектации)':w]);
+  if(name==='Регулирующая заслонка J808')entries=entries.map(([i,n,t,w])=>[i,n,t,i===1?'sw/gr':w]);
+  if(name==='Давление топлива G247')entries=entries.map(([i,n,t,w])=>[i,n,t,i===3?'sw/gr (в зависимости от комплектации)':w]);
+  if(name==='Давление/температура впуска G583/G520')entries=entries.map(([i,n,t,w])=>[i,n,t,({3:'sw/gr',4:'gr/vi'})[i]||w]);
+  if(name==='Давление/температура впуска G71/G42')entries=entries.map(([i,n,t,w])=>[i,n,t,({3:'sw/gr',4:'vi/sw'})[i]||w]);
+  if(name==='Давление/температура наддува G31/G299')entries=entries.map(([i,n,t,w])=>[i,n,t,({1:'bl',3:'ge/sw',4:'vi/gn'})[i]||w]);
+  if(name==='Датчик коленвала G28')entries=entries.map(([i,n,t,w])=>[i,n,t,({1:'ge/sw',2:'ge/bl',3:'br/gn'})[i]||w]);
+  if(name==='Датчик детонации G61')entries=entries.map(([i,n,t,w])=>[i,n,t,w.split(' или ')[0]]);
+  if(name.startsWith('Форсунка'))entries=entries.map(([i,n,t,w])=>[n===a(33)||n===a(49)||n===a(34)||n===a(48)?1:2,n,t,w.split(' или ')[0]]);
+  if(name.includes('N249'))entries=entries.map(([i,n,t,w])=>[i,n,t,w.split(' или ')[0]]);
+  if(name.includes('N276'))entries=entries.map(([i,n,t,w])=>[i,n,t.replace('через SB16 / T14a/8','через T14a/8'),w]);
+  if(name==='Лямбда-зонд до катализатора G39/Z19'){ref='T4wv';entries=[[1,null,'Питание нагревателя','ws/rt'],[2,b(7),'Управление нагревателем','ws'],[3,b(33),'Цепь зонда','br/gr'],[4,b(84),'Цепь зонда','rt/gr']];}
+  if(name==='Выключатель стоп-сигнала F/F47'){name='Выключатель стоп-сигнала F';entries=entries.map(([i,n,t,w])=>i===4?[i,n,'Питание','sw/ws']:[i,n,t,w]);}
+  if(name==='Датчик сцепления G476')entries=entries.map(([i,n,t,w])=>[i,n,i===4?'Цепь F125 (рынок США)':t,i===2?'ws/rt':w]);
+  if(name==='Диагностический шлюз J533')sheet='15,16';
+  if(name==='Модуль топливного насоса J538')entries=entries.map(([i,n,t,w])=>i===3?[i,n,'Питание из блока B','bl/gr']:[i,n,t,w]);
+  c(name,ref,sheet,entries);
+ },p);
+ c('Датчик распредвала G40 · ранняя ветвь массы','T3b','8,10',[[3,a(8),'D108, постепенно исключалась; поздний вариант T60/54','br']]);
+ c('Потенциометр впускных заслонок G336','T3eg','8,9',[[1,a(27),'Питание D107','ge/sw'],[2,a(59),'Сигнал','bl/vi'],[3,a(13),'Масса 220','br/bl']]);
+ c('Клапан впускных заслонок N316','T2xy (N316)',11,[[1,null,'Питание D196','bl/rt'],[2,a(20),'Управление','vi/rt']]);
+ c('Кнопка режима движения E598','T18',12,[[7,b(23),'Цепь E598','ge/bl'],[6,b(72),'Цепь контрольной лампы K243','gn/rt'],[9,null,'Масса','br'],[11,null,'Подсветка','gr'],[18,null,'Питание','sw/ge']]);
+ p(a(8),'В ранней версии также масса G40 через D108');
+}
+profile(451405,'Tiguan I 5N · 1.4 TSI BWK · с 11.2007',6,80,body6);
 })();
 
