@@ -190,11 +190,12 @@ function filterList(){
  if(page&&!panel.classList.contains('picker'))return bookResults()
  // Только связи, заново созданные loadData для активного исполнения.
  if(panel.classList.contains('picker')){
-  const norm=s=>s.toLowerCase().replace(/[.\s]/g,'')
+  const norm=s=>s.toLowerCase().replace(/[.\s\-–—_]/g,'')
   for(const el of list.children){
    const entry=el.firstElementChild
-   const id=Number(entry.dataset.ecuId),keyword=lancerProfiles.has(id)?' Lancer 10 Лансер':tahoeProfiles.has(id)?' Шевроле Chevrolet Тахо Tahoe 900':audiProfiles.has(id)?' Ауди Audi А4 Б5 A4 B5':w124Profiles.has(id)?' Mercedes-Benz Мерседес 124 W124':w221Profiles.has(id)?' Mercedes-Benz Мерседес 221 W221':ecuProfiles.has(id)?(' '+ecuProfiles.get(id).make+' '+({'Ford':'Форд Фокус','Chevrolet':'Шевроле Круз','Hyundai':'Хёндай Хендай Солярис','Kia':'Киа','Jeep':'Джип Гранд Чероки Grand Cherokee WJ WG VM531','Mercedes-Benz':'Мерседес C класс','Volkswagen':'Фольксваген VW','Skoda':'Шкода Škoda','Opel':'Опель Астра','Toyota':'Тойота Королла','Nissan':'Ниссан','Subaru':'Субару','Lada':'Лада Ларгус'}[ecuProfiles.get(id).make]||'')+' '+(catalog.find(c=>c[0]===id)?.[1]||'')+((ecuProfiles.get(id).make==='Lada'&&/Renault/i.test(catalog.find(c=>c[0]===id)?.[1]||''))?' Рено':'')+' '+({passat:'Пассат',tiguan:'Тигуан',polo:'Поло',transporter:'Транспортер Транспортёр',octavia:'Октавия',rio:'Рио',sportage:'Спортейдж Спортедж Спортаж',x:'Икс Трейл Х Трейл Х-Трейл Икстрейл Икс-Трейл X-Trail XTrail',forester:'Форестер Форэстер'}[(catalog.find(c=>c[0]===id)?.[1]||'').toLowerCase().split(/[^a-z]+/).find(x=>['passat','tiguan','polo','transporter','octavia','rio','sportage','x','forester'].includes(x))]||'')):renaultProfiles.has(id)?' Renault Рено '+(catalog.find(c=>c[0]===id)?.[1]||''):''
-   el.hidden=!search.value.trim().split(/\s+/).every(v=>norm(entry.textContent+keyword).includes(norm(v)))
+   const id=Number(entry.dataset.ecuId),keyword=lancerProfiles.has(id)?' Lancer 10 Лансер':tahoeProfiles.has(id)?' Шевроле Chevrolet Тахо Tahoe 900':audiProfiles.has(id)?' Ауди Audi А4 Б5 A4 B5':w124Profiles.has(id)?' Mercedes-Benz Мерседес 124 W124':w221Profiles.has(id)?' Mercedes-Benz Мерседес 221 W221':ecuProfiles.has(id)?(' '+ecuProfiles.get(id).make+' '+({'Ford':'Форд Фокус','Chevrolet':'Шевроле Круз','Hyundai':'Хёндай Хендай Солярис','Kia':'Киа','Jeep':'Джип Гранд Чероки Grand Cherokee WJ WG VM531','Mercedes-Benz':'Мерседес C класс','Volkswagen':'Фольксваген VW','Skoda':'Шкода Škoda','Opel':'Опель Астра','Toyota':'Тойота','Nissan':'Ниссан','Subaru':'Субару','Lada':'Лада Ларгус'}[ecuProfiles.get(id).make]||'')+' '+(catalog.find(c=>c[0]===id)?.[1]||'')+((ecuProfiles.get(id).make==='Lada'&&/Renault/i.test(catalog.find(c=>c[0]===id)?.[1]||''))?' Рено':'')+' '+({passat:'Пассат',tiguan:'Тигуан',polo:'Поло',transporter:'Транспортер Транспортёр',octavia:'Октавия',rio:'Рио',sportage:'Спортейдж Спортедж Спортаж',x:'Икс Трейл Х Трейл Х-Трейл Икстрейл Икс-Трейл X-Trail XTrail',forester:'Форестер Форэстер'}[(catalog.find(c=>c[0]===id)?.[1]||'').toLowerCase().split(/[^a-z]+/).find(x=>['passat','tiguan','polo','transporter','octavia','rio','sportage','x','forester'].includes(x))]||'')):renaultProfiles.has(id)?' Renault Рено '+(catalog.find(c=>c[0]===id)?.[1]||''):''
+   const toyotaAlias=ecuProfiles.get(id)?.make==='Toyota'?toyotaModelAliases(catalog.find(c=>c[0]===id)?.[1]||''):'';
+   el.hidden=!search.value.trim().split(/\s+/).every(v=>norm(entry.textContent+keyword+toyotaAlias).includes(norm(v)))
   }
   list.scrollTop=0;return
  }
@@ -266,6 +267,7 @@ function helpDetails(){
 }
 function goBack(){if(!panel.hidden)closeMenu();else if(reverseState)reverseState.reset();else if(page)return false;else if(current||num||$('.zoom'))clearAll();else return false;return true}
 document.onkeydown=e=>{if(e.key==='Escape')goBack()}
+function toyotaModelAliases(name){return [[/corolla/i,'Королла'],[/auris/i,'Аурис'],[/avensis/i,'Авенсис'],[/camry/i,'Камри Кэмри'],[/rav4/i,'РАВ4'],[/prius/i,'Приус'],[/aqua/i,'Аква'],[/yaris/i,'Ярис'],[/vitz/i,'Витц'],[/land cruiser/i,'Ленд Крузер Лэнд Крузер Крузак'],[/prado/i,'Прадо'],[/hilux/i,'Хайлюкс Хайлакс'],[/hiace/i,'Хайс Хиайс'],[/fortuner/i,'Фортунер'],[/highlander/i,'Хайлендер'],[/celica/i,'Селика'],[/carina/i,'Карина'],[/crown/i,'Краун'],[/majesta/i,'Маджеста'],[/mark ii/i,'Марк 2 Марк II'],[/chaser/i,'Чайзер'],[/cresta/i,'Креста'],[/celsior/i,'Цельсиор'],[/supra/i,'Супра'],[/aristo/i,'Аристо'],[/sprinter/i,'Спринтер']].filter(([r])=>r.test(name)).map(([,s])=>' '+s).join('')}
 function ecuMake(c){
  if(ecuProfiles.has(c[0]))return ecuProfiles.get(c[0]).make
  if(renaultProfiles.has(c[0]))return 'Renault'
@@ -287,7 +289,8 @@ function ecuModels(make){
   addEl(button,'b',name)
   button.append(ctrl)
   addEl(button,'br','')
-  addEl(button,'small',part+' · '+((lancerProfiles.has(id)||tahoeProfiles.has(id)||audiProfiles.has(id)||w124Profiles.has(id)||w221Profiles.has(id)||renaultProfiles.has(id)||ecuProfiles.has(id))?n+' позиций':mitsubishiProfiles.has(id)?'3 колодки':n===120||n===80?'2 колодки':n+' конт.'))
+  const tm=ecuProfiles.get(id);const qualifier=tm?.make==='Toyota'&&id>=459100&&id<=459799?(tm.numberOnly?' · торец не подтверждён':/частичн|partial/i.test(tm.note||'')?' · частичная схема':''):'';
+  addEl(button,'small',part+qualifier+' · '+((lancerProfiles.has(id)||tahoeProfiles.has(id)||audiProfiles.has(id)||w124Profiles.has(id)||w221Profiles.has(id)||renaultProfiles.has(id)||ecuProfiles.has(id))?n+' позиций':mitsubishiProfiles.has(id)?'3 колодки':n===120||n===80?'2 колодки':n+' конт.'))
   favoriteRow(button,favoriteKey('ecu',id))
  }
  sortFavoriteRows(list)
