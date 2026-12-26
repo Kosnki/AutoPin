@@ -20,7 +20,7 @@ function drawEcuMap(){
  const d=ecuProfiles.get(Number(profile[0])),shell=$('.shell'),bar=$('#banks');bar.replaceChildren();const shown=d.view==='harness'?!ecu:ecu;
  if(d.numberOnly)$('#face').textContent='Нумерация по схеме';
  if(d.sideUnconfirmed&&!d.numberOnly){$('nav button:first-child').textContent='Зеркально';$('nav button:last-child').textContent='По рисунку';$('#face').textContent='Сторона не указана'}
- addEl(bar,'small',d.sheet+' · '+(d.numberOnly?'Номера по схеме, вид торца не подтверждён':d.sideUnconfirmed?'Торец по рисунку · сторона не подписана':'Расположение по заводскому рисунку')).className='ecu-map-note';
+ addEl(bar,'small',d.sheet+' · '+(d.numberOnly?'Номера по схеме, вид торца не подтверждён':d.sideUnconfirmed?'Торец по рисунку · сторона не подписана':(d.faceLabel||'Расположение по заводскому рисунку'))).className='ecu-map-note';
  shell.className='shell ecu-map-shell '+(d.numberOnly?'ecu-map-number-only':'')+(d.stack?' ecu-map-stack':'');shell.style.maxWidth='';shell.replaceChildren();
  const widths=d.groups.map(g=>Math.max(...g.rows.map(r=>r.length)));
  const denseWidth=(d.stack?Math.max(...widths):widths.reduce((x,y)=>x+y,0))*16+d.groups.length*14+18;
