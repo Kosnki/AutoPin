@@ -3,7 +3,7 @@ const ecuProfiles=new Map();
 const ecuRange=(a,b,p='')=>Array.from({length:b-a+1},(_,i)=>p+(a+i));
 const ecuRows=(n,w,p='')=>Array.from({length:Math.ceil(n/w)},(_,i)=>ecuRange(i*w+1,Math.min(n,(i+1)*w),p));
 function ecuDefine(d){
- d.id=Number(d.id);if(!['Ford','Chevrolet','Hyundai','Kia','Jeep','Mercedes-Benz','Volkswagen','Skoda'].includes(d.make))throw Error('ECU make '+d.make);d.addresses=d.groups.flatMap(g=>g.rows.flat()).filter(a=>a!==null&&a!==undefined&&a!=='').map(String);d.n=d.addresses.length;
+ d.id=Number(d.id);if(!['Ford','Chevrolet','Hyundai','Kia','Jeep','Mercedes-Benz','Volkswagen','Skoda','Opel','Toyota'].includes(d.make))throw Error('ECU make '+d.make);d.addresses=d.groups.flatMap(g=>g.rows.flat()).filter(a=>a!==null&&a!==undefined&&a!=='').map(String);d.n=d.addresses.length;
  if(new Set(d.addresses).size!==d.n||ecuProfiles.has(d.id))throw Error('ECU duplicate addresses/profile '+d.id);
  d.assignments=d.assignments||{};d.sensors=d.sensors||[];
  ecuProfiles.set(d.id,d);catalog.push([d.id,d.name,d.ecu,d.sheet,d.n]);references[d.id]=d.doc;
