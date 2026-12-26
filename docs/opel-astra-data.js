@@ -96,10 +96,11 @@ function astraJ(id,lde){
  ];
  if(lde)t2.push([31,'Сигнал датчика уровня масла','BN/GN',1174]);else t2.push([56,'Сервисное реле','BN/RD',416]);
  t2.forEach(x=>set(X2,...x));
- const card=(n,d,e)=>s.push(C(n,'GM SI · '+d,e.map(([k,p,desc])=>[k,p||null,desc||(p?a[p]:null)])));
+ const card=(n,d,e,g=null)=>s.push(C(n,'GM SI · '+d,e.map(([k,p,desc])=>[k,p||null,desc||(p?a[p]:null)]),g));
  const supply='Питание от предохранителя; не вывод ЭБУ';
  // DTC P2122 identifies pedal signals at 3 and 6; GM circuit 1274 / 1164 identify reference 2 at pin 1, reference 1 at pin 2.
- card('Педаль акселератора B107','P2122/P2123/P2127/P2128/P2138; цепи 1274/1164/1161/1271/1272/1162',[[1,X1(19)],[2,X1(5)],[3,X1(40)],[4,X1(20)],[5,X1(21)],[6,X1(42)]]);
+ card('Педаль акселератора B107','P2122/P2123/P2127/P2128/P2138; цепи 1274/1164/1161/1271/1272/1162',[[1,X1(19)],[2,X1(5)],[3,X1(40)],[4,X1(20)],[5,X1(21)],[6,X1(42)]],{shape:'rounded',rows:[[1],[2],[3],[4],[5],[6]],tab:'top',label:'GM 88953419 / 9115133 · ZFW 6-16',source:'https://xuefer.github.io/GM/regal2014/A164814-3444098.html',view:'harness'});
+ card('Датчик давления кондиционера B1','Цепи 5514/2700/380; ZFW 3-34',[[1,X1(45)],[2,X1(33)],[3,X1(41)]],{shape:'round',rows:[[2,1],[3]],tab:'top',label:'GM 9133076 · ZFW 3-34',source:'https://xuefer.github.io/GM/regal2014/A164814-3444098.html',view:'harness'});
  card('ДПКВ B26','P0335/P0336',[[1,X2(18)],[2,X2(45)],[3,X2(26)]]);
  card('ДПРВ выпуск B23','P0340/P0365',[[1,X2(33)],[2,X2(39)],[3,X2(11)]]);
  card('ДПРВ впуск B23','P0340/P0365',[[1,X2(54)],[2,X2(40)],[3,X2(27)]]);
@@ -120,9 +121,9 @@ function astraJ(id,lde){
  card('Диагностический разъём DLC','GMLAN CAN, через общую шину',[[6,X1(10)],[14,X1(11)]]);
  s.push(log('Главное реле KR75','P0685 / P0560, выводы DIN',[[85,X1(16),'Управление реле по таблице X1/16'],[86,null,'Питание обмотки'],[30,null,'АКБ'],[87,X1(3),'Питание ЭБУ после реле']]));
  const sources=[
- ['GM SI: таблицы разъёмов K20 для Astra J (перепечатка VXOC)',jForum],['Торец X1',face1],['Торец X2',face2],['Заводская проверка питания и массы P0560',jElec+'dtc_p0560/'],['Педаль B107: P2122',docbase+'other_information/dtc_p2122_p2123_p2127_p2128_or_p2138_'+eng.toLowerCase()+'/'],['ДПКВ: P0335',docbase+'other_information/dtc_p0335_or_p0336_'+eng.toLowerCase()+'/'],['Дроссель: P0121',docbase+'other_information/dtc_p0121-p0123_p0222_p0223_or_p2135_'+eng.toLowerCase()+'/'],['Клапаны фаз: P0010',docbase+'other_information/dtc_p0010_or_p0013_'+eng.toLowerCase()+'/']
+ ['GM SI: таблицы разъёмов K20 для Astra J (перепечатка VXOC)',jForum],['Торец X1',face1],['Astra J: заводской каталог ремонтных колодок B107/B1','https://workshop-manuals.com/opel/astra-j/power_and_signal_distribution/wiring_systems_and_power_management/other_information/wiring_harness_repair_astra-j_insignia_meriva-b_and_movano-b/'],['GM SI: торцы ремонтных колодок 9115133/9133076','https://xuefer.github.io/GM/regal2014/A164814-3444098.html'],['Торец X2',face2],['Заводская проверка питания и массы P0560',jElec+'dtc_p0560/'],['Педаль B107: P2122',docbase+'other_information/dtc_p2122_p2123_p2127_p2128_or_p2138_'+eng.toLowerCase()+'/'],['ДПКВ: P0335',docbase+'other_information/dtc_p0335_or_p0336_'+eng.toLowerCase()+'/'],['Дроссель: P0121',docbase+'other_information/dtc_p0121-p0123_p0222_p0223_or_p2135_'+eng.toLowerCase()+'/'],['Клапаны фаз: P0010',docbase+'other_information/dtc_p0010_or_p0013_'+eng.toLowerCase()+'/']
  ];
- ecuDefine({id,make:'Opel',name:'Astra J · '+name,ecu:'ACDelco E83 · '+eng+' · X1/X2',sheet:'Astra J GM SI · '+eng+' · 56 + 73',doc:docbase+'schematic_and_routing_diagrams/engine_controls_schematics_'+eng.toLowerCase()+'/',groups:jGroups(),view:'harness',assignments:a,sensors:s,note:'Таблицы K20 X1/X2 (LDD/LDE) и рисунки колодок по Astra J; X1 повёрнут на 90° для удобства. Для LDE не смешивать исполнения MDG/MH8. Сопоставление ответных контактов по DTC и назначениям заводских цепей. P0601-... на TIS содержит обратную нумерацию X1/X2; использованы таблицы торцов и подтверждение P0560. X2/56 LDE в перепечатке аномален (не внесён). Номера формы ответных разъёмов показаны только как логическая нумерация; проверять VIN, маркировку ЭБУ и цвета проводов.',sources});
+ ecuDefine({id,make:'Opel',name:'Astra J · '+name,ecu:'ACDelco E83 · '+eng+' · X1/X2',sheet:'Astra J GM SI · '+eng+' · 56 + 73',doc:docbase+'schematic_and_routing_diagrams/engine_controls_schematics_'+eng.toLowerCase()+'/',groups:jGroups(),view:'harness',assignments:a,sensors:s,note:'Таблицы K20 X1/X2 (LDD/LDE) и рисунки колодок по Astra J; X1 повёрнут на 90° для удобства. Для LDE не смешивать исполнения MDG/MH8. Сопоставление ответных контактов по DTC и назначениям заводских цепей. P0601-... на TIS содержит обратную нумерацию X1/X2; использованы таблицы торцов и подтверждение P0560. X2/56 LDE в перепечатке аномален (не внесён). B107 и B1: точная форма и защёлка по совпадающим штатным ремонтным колодкам GM. Прочие разъёмы: номера по схеме, форма не подтверждена; проверять VIN, маркировку ЭБУ и цвета проводов.',sources});
 }
 astraJ(454004,true);
 astraJ(454005,false);
