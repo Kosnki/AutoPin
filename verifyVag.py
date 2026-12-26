@@ -6,12 +6,13 @@ with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/tmp/chromium'),args=['--no-sandbox'])
  for w,h in [(846,390),(640,320),(1280,720)]:
   p=b.new_page(viewport={'width':w,'height':h});errors=[];p.on('pageerror',lambda e: errors.append(str(e)));p.goto(base.resolve().as_uri())
-  data=p.evaluate("""()=>{const out=[];const need=(ok,msg)=>{if(!ok)throw Error(msg)};
-  const ids=[...ecuProfiles.keys()].filter(x=>x>=451000&&x<452200);need(ids.length>0,'missing data');
+  data=p.evaluate(r"""()=>{const out=[];const need=(ok,msg)=>{if(!ok)throw Error(msg)};
+  const ids=[...ecuProfiles.keys()].filter(x=>x>=451000&&x<452200);need(ids.length>=43,'missing extended profiles'); for(const id of [451004,451005,451402,451403,451404,451405,451406,451407,451802,451803,451804,451805,451806,451807,451808,451809,451240,451241,451242,451243,451244,451245,451246])need(ids.includes(id),'missing extra '+id);
   models(0,'',true);for(const brand of ['Volkswagen','Skoda','Mercedes-Benz'])need([...list.children].some(b=>b.textContent===brand),'missing '+brand);
   for(const [brand,query,lo,hi] of [['Mercedes-Benz','W203',451000,451199],['Mercedes-Benz','W204',451000,451199],['Volkswagen','Passat',451200,451399],['Volkswagen','Tiguan',451400,451599],['Volkswagen','Polo',451600,451799],['Skoda','Octavia',451800,451999],['Volkswagen','Transporter',452000,452199]]){
     const expected=ids.filter(id=>id>=lo&&id<=hi&&ecuProfiles.get(id).name.toLowerCase().includes(query.toLowerCase())).length;need(expected>0,'no profiles '+query);models(0,brand);search.value=query;filterList();
     const found=[...list.children].filter(e=>!e.hidden).length;need(found>=expected,'menu search '+query);}
+  for(const id of [451002,451003,451005,452005,452006])need(!ecuProfiles.get(id).numberOnly,'missing verified ECU face '+id);need(ecuProfiles.get(451601).sensors.filter(s=>s.geometry).length>=3,'missing verified Polo sensor faces');
   for(const id of ids){const d=ecuProfiles.get(id),name=d.name;activate(id);need(profile[0]===id&&count===d.n,'activate '+name);
     const keys=new Set(d.addresses);need(keys.size===count,'duplicate addresses '+name);
     for(const a of Object.keys(d.assignments))need(keys.has(a),'assignment '+name+' '+a);
