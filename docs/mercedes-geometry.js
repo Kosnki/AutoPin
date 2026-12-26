@@ -20,7 +20,7 @@ for(const [id,m,f] of [[451002,'1','2'],[451003,'M','F'],[451005,'M','F']]){
  const expected=new Set(d.addresses), actual=new Set(newGroups.flatMap(g=>g.rows.flat()));
  if(expected.size!==154||actual.size!==154||[...expected].some(a=>!actual.has(a)))throw Error('ME9.7 terminal sets mismatch '+id);
  // Keep d.addresses unchanged: internal numeric IDs remain stable.
- d.groups=newGroups;d.view='component';d.numberOnly=false;d.sideUnconfirmed=false;
+ d.groups=newGroups;d.view='component';d.numberOnly=false;d.sideUnconfirmed=false;d.faceLabel='Торец по фото/рисунку производителя оснастки';
  if(id===451005){
   d.note=d.note.replace('Электрические номера выводов по WIS; заводской торец и положение защёлок не найдены.','Электрические номера по WIS. Mercedes LI47.00-P-054771 подтверждает SIM271 DE20 на M271 EVO. Сторона штырей ЭБУ по точному рисунку производителя диагностической оснастки WEIXY для SIM271DE2.0; сторона опознана по общей форме корпуса, защёлка жгута не подтверждена.');
   d.sources=[...d.sources,['Mercedes LI47.00-P-054771 · тип ЭБУ SIM271 DE20',mercedesCGI],['SIM271DE2.0 · нумерованный торец WEIXY (только геометрия)',weixyCGI]];
