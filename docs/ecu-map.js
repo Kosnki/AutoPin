@@ -22,12 +22,13 @@ function drawEcuMap(){
  if(d.sideUnconfirmed&&!d.numberOnly){$('nav button:first-child').textContent='Зеркально';$('nav button:last-child').textContent='По рисунку';$('#face').textContent='Сторона не указана'}
  addEl(bar,'small',d.sheet+' · '+(d.numberOnly?'Номера по схеме, вид торца не подтверждён':d.sideUnconfirmed?'Торец по рисунку · сторона не подписана':(d.faceLabel||'Расположение по заводскому рисунку'))).className='ecu-map-note';
  shell.className='shell ecu-map-shell '+(d.numberOnly?'ecu-map-number-only':'')+(d.stack?' ecu-map-stack':'');shell.style.maxWidth='';shell.replaceChildren();
- const widths=d.groups.map(g=>Math.max(...g.rows.map(r=>r.length)));
- const denseWidth=(d.stack?Math.max(...widths):widths.reduce((x,y)=>x+y,0))*16+d.groups.length*14+18;
+ const wideToyota=d.make==="Toyota"&&d.id>=459100&&d.id<=459799;
+ const widths=d.groups.map(g=>wideToyota&&g.physical?g.physical.cols:Math.max(...g.rows.map(r=>r.length)));
+ const denseWidth=(d.stack?Math.max(...widths):widths.reduce((x,y)=>x+y,0))*(wideToyota?23:16)+d.groups.length*14+18;
  shell.style.setProperty('--ecu-min-width',Math.max(0,denseWidth)+'px');
  if(denseWidth>560)addEl(bar,'small',' · Прокрутка ↔').className='ecu-map-scroll-note';
  for(const g of d.numberOnly||shown?d.groups:[...d.groups].reverse()){
-  const block=addEl(shell,'div','');block.className='ecu-map-bank';block.style.flex=String(g.width||Math.max(...g.rows.map(r=>r.length)));
+  const block=addEl(shell,'div','');block.className='ecu-map-bank';block.style.flex=String(g.width||Math.max(...g.rows.map(r=>r.length)));if(wideToyota){const cols=g.physical?.cols||Math.max(...g.rows.map(r=>r.length));block.style.minWidth="calc("+cols+" * clamp(21px,1.96vw,25px) + 10px)";}
   addEl(block,'small',g.label).className='ecu-map-bank-title';const grid=addEl(block,'div','');grid.className='ecu-map-grid'+(g.pinRound?' ecu-map-round-pins':'');const cols=Math.max(...g.rows.map(r=>r.length));grid.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';
   function makePin(raw){const a=raw===''||raw===undefined?null:raw;const i=a===null?null:ecuIndex(a);if(!i){const space=addEl(grid,'i','');space.className='ecu-map-empty';return space}
    const b=addEl(grid,'button',(String(a).includes('/')?String(a).split('/').pop():String(a).replace(/^[A-Za-z0-9]+[ .:-](?=[A-Za-z0-9])/ ,'')),()=>selectPin(i));b.id='p'+i;b.className=(pins[i]?'':'off');b.title=String(a)+' · '+(pins[i]||(d.unused.includes(String(a))?'Не используется в данном исполнении':'Назначение не подтверждено'));b.setAttribute('aria-label',b.title);return b}
