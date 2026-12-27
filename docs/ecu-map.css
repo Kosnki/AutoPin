@@ -65,3 +65,9 @@
 .ecu-map .ecu-map-positional{position:relative;width:clamp(100px,17vw,190px);height:auto;aspect-ratio:1;padding:0;box-sizing:border-box;overflow:visible}
 .ecu-map .ecu-map-positional button{position:absolute;transform:translate(-50%,-50%);width:19%;height:19%;border-radius:50%}
 .ecu-map .ecu-map-grid.ecu-map-round-pins button{border-radius:50%;aspect-ratio:1;align-self:center;justify-self:center;width:92%;height:auto;max-height:100%}
+
+/* Ford C1184: two upper cavities, lower central cavity, top latch. */
+.ecu-map .ecu-map-sensor.ecu-map-triangle{isolation:isolate;border:0;box-shadow:none;background:none;min-width:0;padding:.6em 1em;overflow:visible}
+.ecu-map .ecu-map-triangle:before,.ecu-map .ecu-map-triangle:after{content:'';position:absolute;inset:0;clip-path:polygon(5% 0,95% 0,100% 14%,72% 100%,28% 100%,0 14%);z-index:-2;background:#728596}
+.ecu-map .ecu-map-triangle:after{inset:2px;z-index:-1;background:linear-gradient(#2b3c4b,#1a2934)}
+.ecu-map .ecu-map-triangle>div{position:relative}
