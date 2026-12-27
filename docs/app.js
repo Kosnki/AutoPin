@@ -1,5 +1,14 @@
 const $=q=>document.querySelector(q), panel=$('#panel'),search=$('input'),list=$('#list')
 let preferred=null,branch=0,ecu=false,num=0,current=null,key='',others=[],index=0
+function vaz81Groups(){
+ const rows=[[81,63],[62,44],[43,25],[24,6]].map(([a,b])=>Array.from({length:a-b+1},(_,i)=>a-i))
+ return [[[1,2],[3],[4,5]],rows]
+}
+function drawVaz81Face(shell,terminalRenderer,viewModule){
+ const groups=vaz81Groups()
+ if(viewModule)groups.forEach(g=>g.reverse())
+ shell.innerHTML=groups.map(g=>'<div class="group">'+g.map(r=>'<div class="row">'+r.map(terminalRenderer).join('')+'</div>').join('')+'</div>').join('')
+}
 function draw(){
  if(ecuProfiles.has(profile[0]))return drawEcuMap()
  if(renaultProfiles.has(profile[0]))return drawRenault()
@@ -11,8 +20,11 @@ function draw(){
  if(volvoProfiles.has(profile[0]))return drawVolvo()
  if(wdsCards.has(profile[0]))return drawWds()
  if(mitsubishiProfiles.has(profile[0]))return drawMitsubishi()
- const rows=[[81,63],[62,44],[43,25],[24,6]].map(([a,b])=>Array.from({length:a-b+1},(_,i)=>a-i))
- let groups=[[[1,2],[3],[4,5]],rows]
+ if(count===81&&!banks.length){
+  $('#banks').replaceChildren()
+  return drawVaz81Face($('.shell'),terminal,ecu)
+ }
+ let groups=vaz81Groups()
  if(count===55)groups=[[[1,19],[20,37],[38,55]].map(([a,b])=>Array.from({length:b-a+1},(_,i)=>a+i))]
  if(count===6)groups=[[[6,5,4,3,2,1]]]
  if(count===55){

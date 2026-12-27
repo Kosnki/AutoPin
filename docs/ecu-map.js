@@ -18,6 +18,16 @@ function loadEcuMap(id){
 }
 function drawEcuMap(){
  const d=ecuProfiles.get(Number(profile[0])),shell=$('.shell'),bar=$('#banks');bar.replaceChildren();const shown=d.view==='harness'?!ecu:ecu;
+ // Niva Bosch M7.9.7 uses the same 81-cavity housing as VAZ.
+ // Reuse the VAZ face, but map cavity numbers to the Niva profile's own indices.
+ if([470101,470102].includes(d.id)){
+  shell.className='shell';shell.style.maxWidth='';shell.style.removeProperty('--ecu-min-width')
+  return drawVaz81Face(shell,a=>{
+   const i=ecuIndex(a),desc=pins[i]||(d.unused.includes(String(a))?'Не используется в данном исполнении':'Назначение не подтверждено')
+   const b=document.createElement('button');b.id='p'+i;b.textContent=String(a);b.setAttribute('onclick','selectPin('+i+')');b.title=a+' · '+desc;b.setAttribute('aria-label',b.title)
+   return b.outerHTML
+  },ecu)
+ }
  if(d.numberOnly)$('#face').textContent='Нумерация по схеме';
  if(d.sideUnconfirmed&&!d.numberOnly){$('nav button:first-child').textContent='Зеркально';$('nav button:last-child').textContent='По рисунку';$('#face').textContent='Сторона не указана'}
  addEl(bar,'small',d.sheet+' · '+(d.numberOnly?'Номера по схеме, вид торца не подтверждён':d.sideUnconfirmed?'Торец по рисунку · сторона не подписана':(d.faceLabel||'Расположение по заводскому рисунку'))).className='ecu-map-note';
