@@ -73,3 +73,5 @@
 .ecu-map .ecu-map-triangle>div{position:relative}
 
 .ecu-map .ecu-map-bank-number-only{border-style:dashed!important;background:none!important}
+/* The legacy shell has a decorative top clip; ECU-map faces already carry source-specific levers. */
+main.ecu-map .shell.ecu-map-shell::before,main.ecu-map .shell.ecu-map-shell::after{content:none!important;display:none!important}
