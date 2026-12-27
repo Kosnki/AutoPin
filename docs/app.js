@@ -292,6 +292,7 @@ function ecuModels(make){
  if(catalog.some(c=>ecuMake(c)===make)){search.hidden=false;search.placeholder='Мотор, кузов, блок, период'}
  list.replaceChildren()
  const modelList=catalog.filter(c=>ecuMake(c)===make);if(make==='BMW'){const body=c=>Number((c[1]+' '+c[3]).match(/E(\d+)/)?.[1]||999);modelList.sort((a,b)=>body(a)-body(b)||a[1].localeCompare(b[1])||a[0]-b[0]);}
+ if(make==='Honda'){const gen=c=>{const roman=c[1].match(/Civic\s+(XI|IX|VIII|VII|VI|IV|V|III|II|I|X)\b/i)?.[1]?.toUpperCase();return ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI'].indexOf(roman)+1};modelList.sort((a,b)=>gen(a)-gen(b)||a[1].localeCompare(b[1],'en',{numeric:true})||a[0]-b[0]);}
  for(const [id,name,ctrl,part,n] of modelList){
   const button=addEl(list,'button','',()=>activate(id))
   button.dataset.ecuId=id
@@ -299,7 +300,7 @@ function ecuModels(make){
   addEl(button,'b',name)
   button.append(ctrl)
   addEl(button,'br','')
-  const tm=ecuProfiles.get(id);const qualifier=((tm?.make==='Toyota'&&id>=459100&&id<=459799)||tm?.make==='BMW'||(id>=470100&&id<=475099))?(tm.numberOnly?' · торец не подтверждён':/частичн|partial/i.test(tm.note||'')?' · частичная схема':''):'';
+  const tm=ecuProfiles.get(id);const qualifier=((tm?.make==='Toyota'&&id>=459100&&id<=459799)||tm?.make==='BMW'||(id>=470100&&id<=477199))?(tm.numberOnly?' · торец не подтверждён':/частичн|partial/i.test(tm.note||'')?' · частичная схема':''):'';
   addEl(button,'small',part+qualifier+' · '+((lancerProfiles.has(id)||tahoeProfiles.has(id)||audiProfiles.has(id)||w124Profiles.has(id)||w221Profiles.has(id)||renaultProfiles.has(id)||ecuProfiles.has(id))?n+' позиций':mitsubishiProfiles.has(id)?'3 колодки':n===120||n===80?'2 колодки':n+' конт.'))
   favoriteRow(button,favoriteKey('ecu',id))
  }
