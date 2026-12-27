@@ -193,9 +193,9 @@ function filterList(){
   const norm=s=>s.toLowerCase().replace(/[.\s\-–—_]/g,'')
   for(const el of list.children){
    const entry=el.firstElementChild
-   const id=Number(entry.dataset.ecuId),keyword=lancerProfiles.has(id)?' Lancer 10 Лансер':tahoeProfiles.has(id)?' Шевроле Chevrolet Тахо Tahoe 900':audiProfiles.has(id)?' Ауди Audi А4 Б5 A4 B5':w124Profiles.has(id)?' Mercedes-Benz Мерседес 124 W124':w221Profiles.has(id)?' Mercedes-Benz Мерседес 221 W221':ecuProfiles.has(id)?(' '+ecuProfiles.get(id).make+' '+({'Ford':'Форд Фокус','Chevrolet':'Шевроле Круз','Hyundai':'Хёндай Хендай Солярис','Kia':'Киа','Jeep':'Джип Гранд Чероки Grand Cherokee WJ WG VM531','Mercedes-Benz':'Мерседес C класс','Volkswagen':'Фольксваген VW','Skoda':'Шкода Škoda','Opel':'Опель Астра','Toyota':'Тойота','Nissan':'Ниссан','Subaru':'Субару','Lada':'Лада Ларгус','BMW':'БМВ'}[ecuProfiles.get(id).make]||'')+' '+(catalog.find(c=>c[0]===id)?.[1]||'')+((ecuProfiles.get(id).make==='Lada'&&/Renault/i.test(catalog.find(c=>c[0]===id)?.[1]||''))?' Рено':'')+' '+({passat:'Пассат',tiguan:'Тигуан',polo:'Поло',transporter:'Транспортер Транспортёр',octavia:'Октавия',rio:'Рио',sportage:'Спортейдж Спортедж Спортаж',x:'Икс Трейл Х Трейл Х-Трейл Икстрейл Икс-Трейл X-Trail XTrail',forester:'Форестер Форэстер'}[(catalog.find(c=>c[0]===id)?.[1]||'').toLowerCase().split(/[^a-z]+/).find(x=>['passat','tiguan','polo','transporter','octavia','rio','sportage','x','forester'].includes(x))]||'')):renaultProfiles.has(id)?' Renault Рено '+(catalog.find(c=>c[0]===id)?.[1]||''):''
+   const id=Number(entry.dataset.ecuId),keyword=lancerProfiles.has(id)?' Lancer 10 Лансер':tahoeProfiles.has(id)?' Шевроле Chevrolet Тахо Tahoe 900':audiProfiles.has(id)?' Ауди Audi А4 Б5 A4 B5':w124Profiles.has(id)?' Mercedes-Benz Мерседес 124 W124':w221Profiles.has(id)?' Mercedes-Benz Мерседес 221 W221':ecuProfiles.has(id)?(' '+ecuProfiles.get(id).make+' '+({'Ford':'Форд Фокус','Chevrolet':'Шевроле','Hyundai':'Хёндай Хендай','Kia':'Киа','Jeep':'Джип Гранд Чероки Grand Cherokee WJ WG VM531','Mercedes-Benz':'Мерседес C класс','Volkswagen':'Фольксваген VW','Skoda':'Шкода Škoda','Opel':'Опель Астра','Toyota':'Тойота','Nissan':'Ниссан','Subaru':'Субару','Lada':'Лада','BMW':'БМВ','Daewoo':'Дэу Деу','Ravon':'Равон','Mitsubishi':'Мицубиси Митсубиси','Honda':'Хонда','Haval':'Хавал','Mazda':'Мазда','УАЗ':'UAZ','UAZ':'УАЗ'}[ecuProfiles.get(id).make]||'')+' '+(catalog.find(c=>c[0]===id)?.[1]||'')+((ecuProfiles.get(id).make==='Lada'&&/Renault/i.test(catalog.find(c=>c[0]===id)?.[1]||''))?' Рено':'')+' '+({passat:'Пассат',tiguan:'Тигуан',polo:'Поло',transporter:'Транспортер Транспортёр',octavia:'Октавия',rio:'Рио',sportage:'Спортейдж Спортедж Спортаж',x:'Икс Трейл Х Трейл Х-Трейл Икстрейл Икс-Трейл X-Trail XTrail',forester:'Форестер Форэстер'}[(catalog.find(c=>c[0]===id)?.[1]||'').toLowerCase().split(/[^a-z]+/).find(x=>['passat','tiguan','polo','transporter','octavia','rio','sportage','x','forester'].includes(x))]||'')):renaultProfiles.has(id)?' Renault Рено '+(catalog.find(c=>c[0]===id)?.[1]||''):''
    const c=catalog.find(c=>c[0]===id);const toyotaAlias=ecuProfiles.get(id)?.make==='Toyota'?toyotaModelAliases(c?.[1]||''):c&&ecuMake(c)==='BMW'?(' БМВ BMW '+((c?.[1]+' '+c?.[3]).match(/E\d{2}/g)||[]).map(x=>x.replace('E','Е')).join(' ')):'';
-   el.hidden=!search.value.trim().split(/\s+/).every(v=>c&&ecuMake(c)==='BMW'&&/^[eе]\d{2}$/i.test(v)?((c[1]+' '+c[3]).match(/\bE\d{2}\b/gi)||[]).some(b=>b.toUpperCase()===v.toUpperCase().replace('Е','E')):norm(entry.textContent+keyword+toyotaAlias).includes(norm(v)))
+   el.hidden=!search.value.trim().split(/\s+/).every(v=>c&&ecuMake(c)==='BMW'&&/^[eе]\d{2}$/i.test(v)?((c[1]+' '+c[3]).match(/\bE\d{2}\b/gi)||[]).some(b=>b.toUpperCase()===v.toUpperCase().replace('Е','E')):norm(entry.textContent+keyword+toyotaAlias+expandedModelAliases(c?.[1]||'')).includes(norm(v)))
   }
   list.scrollTop=0;return
  }
@@ -264,6 +264,7 @@ function helpDetails(){
 function goBack(){if(!panel.hidden)closeMenu();else if(reverseState)reverseState.reset();else if(page)return false;else if(current||num||$('.zoom'))clearAll();else return false;return true}
 document.onkeydown=e=>{if(e.key==='Escape')goBack()}
 function toyotaModelAliases(name){return [[/corolla/i,'Королла'],[/auris/i,'Аурис'],[/avensis/i,'Авенсис'],[/camry/i,'Камри Кэмри'],[/rav4/i,'РАВ4'],[/prius/i,'Приус'],[/aqua/i,'Аква'],[/yaris/i,'Ярис'],[/vitz/i,'Витц'],[/land cruiser/i,'Ленд Крузер Лэнд Крузер Крузак'],[/prado/i,'Прадо'],[/hilux/i,'Хайлюкс Хайлакс'],[/hiace/i,'Хайс Хиайс'],[/fortuner/i,'Фортунер'],[/highlander/i,'Хайлендер'],[/celica/i,'Селика'],[/carina/i,'Карина'],[/crown/i,'Краун'],[/majesta/i,'Маджеста'],[/mark ii/i,'Марк 2 Марк II'],[/chaser/i,'Чайзер'],[/cresta/i,'Креста'],[/celsior/i,'Цельсиор'],[/supra/i,'Супра'],[/aristo/i,'Аристо'],[/sprinter/i,'Спринтер']].filter(([r])=>r.test(name)).map(([,s])=>' '+s).join('')}
+function expandedModelAliases(name){return [[/niva|нива/i,'Нива'],[/travel/i,'Тревел'],[/creta/i,'Крета Грета'],[/nexia/i,'Нексия'],[/qashqai/i,'Кашкай Кашкаи'],[/lacetti/i,'Лачетти'],[/gentra/i,'Джентра Гентра'],[/outlander/i,'Аутлендер'],[/jolion/i,'Джолион Джулион'],[/rapid/i,'Рапид'],[/cee.?d/i,'Сид Сиид'],[/cr[ -]?v/i,'ЦРВ СРВ'],[/lancer/i,'Лансер Ланцер'],[/almera/i,'Альмера Алмера'],[/patriot|патриот/i,'Патриот УАЗ'],[/aveo/i,'Авео'],[/cx[ -]?5/i,'СХ5 ЦХ5'],[/mazda[ -]?3/i,'Мазда 3'],[/matiz/i,'Матиз'],[/tucson|ix35/i,'Туксон Туссан Тусон АйИкс35'],[/cobalt/i,'Кобальт'],[/cerato/i,'Церато Серато'],[/cruze/i,'Круз'],[/solaris/i,'Солярис'],[/largus/i,'Ларгус']].filter(([r])=>r.test(name)).map(([,s])=>' '+s).join('')}
 function ecuMake(c){
  if(ecuProfiles.has(c[0]))return ecuProfiles.get(c[0]).make
  if(renaultProfiles.has(c[0]))return 'Renault'
@@ -276,7 +277,7 @@ function ecuMake(c){
  return c[4]===88||wdsCards.has(c[0])?'BMW':'ВАЗ'
 }
 function ecuModels(make){
- if(make==='BMW'||make==='Mitsubishi'||make==='Volvo'||make==='ГАЗ'||make==='Chevrolet'||make==='Audi'||make==='Mercedes-Benz'||make==='Renault'||['Ford','Kia','Hyundai','Jeep','Volkswagen','Skoda','Opel','Toyota','Nissan','Subaru','Lada'].includes(make)){search.hidden=false;search.placeholder='Мотор, кузов, блок, период'}
+ if(catalog.some(c=>ecuMake(c)===make)){search.hidden=false;search.placeholder='Мотор, кузов, блок, период'}
  list.replaceChildren()
  const modelList=catalog.filter(c=>ecuMake(c)===make);if(make==='BMW'){const body=c=>Number((c[1]+' '+c[3]).match(/E(\d+)/)?.[1]||999);modelList.sort((a,b)=>body(a)-body(b)||a[1].localeCompare(b[1])||a[0]-b[0]);}
  for(const [id,name,ctrl,part,n] of modelList){
@@ -286,7 +287,7 @@ function ecuModels(make){
   addEl(button,'b',name)
   button.append(ctrl)
   addEl(button,'br','')
-  const tm=ecuProfiles.get(id);const qualifier=((tm?.make==='Toyota'&&id>=459100&&id<=459799)||tm?.make==='BMW')?(tm.numberOnly?' · торец не подтверждён':/частичн|partial/i.test(tm.note||'')?' · частичная схема':''):'';
+  const tm=ecuProfiles.get(id);const qualifier=((tm?.make==='Toyota'&&id>=459100&&id<=459799)||tm?.make==='BMW'||(id>=470100&&id<=472099))?(tm.numberOnly?' · торец не подтверждён':/частичн|partial/i.test(tm.note||'')?' · частичная схема':''):'';
   addEl(button,'small',part+qualifier+' · '+((lancerProfiles.has(id)||tahoeProfiles.has(id)||audiProfiles.has(id)||w124Profiles.has(id)||w221Profiles.has(id)||renaultProfiles.has(id)||ecuProfiles.has(id))?n+' позиций':mitsubishiProfiles.has(id)?'3 колодки':n===120||n===80?'2 колодки':n+' конт.'))
   favoriteRow(button,favoriteKey('ecu',id))
  }
