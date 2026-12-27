@@ -3,7 +3,7 @@ const ecuProfiles=new Map();
 const ecuRange=(a,b,p='')=>Array.from({length:b-a+1},(_,i)=>p+(a+i));
 const ecuRows=(n,w,p='')=>Array.from({length:Math.ceil(n/w)},(_,i)=>ecuRange(i*w+1,Math.min(n,(i+1)*w),p));
 function ecuDefine(d){
- d.id=Number(d.id);if(!['Ford','Chevrolet','Hyundai','Kia','Jeep','Mercedes-Benz','Volkswagen','Skoda','Opel','Toyota','Nissan','Subaru','Lada','BMW','Daewoo','Ravon','Mitsubishi','Honda','Haval','Mazda','УАЗ','UAZ','Audi','Suzuki','Chery','Geely'].includes(d.make))throw Error('ECU make '+d.make);d.addresses=d.groups.flatMap(g=>g.rows.flat()).filter(a=>a!==null&&a!==undefined&&a!=='').map(String);d.n=d.addresses.length;
+ d.id=Number(d.id);if(!['Ford','Chevrolet','Hyundai','Kia','Jeep','Mercedes-Benz','Volkswagen','Skoda','Opel','Toyota','Nissan','Subaru','Lada','BMW','Daewoo','Ravon','Mitsubishi','Honda','Haval','Mazda','УАЗ','UAZ','Audi','Suzuki','Chery','Geely','Renault','Volvo','Peugeot','Citroen','Lifan'].includes(d.make))throw Error('ECU make '+d.make);d.addresses=d.groups.flatMap(g=>g.rows.flat()).filter(a=>a!==null&&a!==undefined&&a!=='').map(String);d.n=d.addresses.length;
  if(new Set(d.addresses).size!==d.n||ecuProfiles.has(d.id))throw Error('ECU duplicate addresses/profile '+d.id);
  d.assignments=d.assignments||{};d.sensors=d.sensors||[];d.unused=d.unused||[];
  ecuProfiles.set(d.id,d);catalog.push([d.id,d.name,d.ecu,d.sheet,d.n]);references[d.id]=d.doc;
@@ -33,7 +33,7 @@ function drawEcuMap(){
  addEl(bar,'small',d.sheet+' · '+(d.numberOnly?'Номера по схеме, вид торца не подтверждён':d.sideUnconfirmed?'Торец по рисунку · сторона не подписана':(d.faceLabel||'Расположение по заводскому рисунку'))).className='ecu-map-note';
  if(!d.numberOnly&&d.groups.some(g=>g.numberOnly))addEl(bar,'small',' · Пунктир: только номера, форма не подтверждена').className='ecu-map-note';
  shell.className='shell ecu-map-shell '+(d.numberOnly?'ecu-map-number-only':'')+(d.stack?' ecu-map-stack':'');shell.style.maxWidth='';shell.replaceChildren();
- const wideToyota=(d.make==="Toyota"&&d.id>=459100&&d.id<=459799)||d.make==="BMW"; const newDense=d.id>=470100&&d.id<=499099;
+ const wideToyota=(d.make==="Toyota"&&d.id>=459100&&d.id<=459799)||d.make==="BMW"; const newDense=d.id>=470100&&d.id<=519999;
  const widths=d.groups.map(g=>(wideToyota||d.id>=473100)&&g.physical?g.physical.cols:Math.max(...g.rows.map(r=>r.length)));
  const denseWidth=(d.stack?Math.max(...widths):widths.reduce((x,y)=>x+y,0))*((wideToyota||newDense)?24:16)+d.groups.length*14+18;
  shell.style.setProperty('--ecu-min-width',Math.max(0,denseWidth)+'px');
