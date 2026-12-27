@@ -31,20 +31,21 @@ function drawEcuMap(){
  if(d.numberOnly)$('#face').textContent='Нумерация по схеме';
  if(d.sideUnconfirmed&&!d.numberOnly){$('nav button:first-child').textContent='Зеркально';$('nav button:last-child').textContent='По рисунку';$('#face').textContent='Сторона не указана'}
  addEl(bar,'small',d.sheet+' · '+(d.numberOnly?'Номера по схеме, вид торца не подтверждён':d.sideUnconfirmed?'Торец по рисунку · сторона не подписана':(d.faceLabel||'Расположение по заводскому рисунку'))).className='ecu-map-note';
+ if(!d.numberOnly&&d.groups.some(g=>g.numberOnly))addEl(bar,'small',' · Пунктир: только номера, форма не подтверждена').className='ecu-map-note';
  shell.className='shell ecu-map-shell '+(d.numberOnly?'ecu-map-number-only':'')+(d.stack?' ecu-map-stack':'');shell.style.maxWidth='';shell.replaceChildren();
- const wideToyota=(d.make==="Toyota"&&d.id>=459100&&d.id<=459799)||d.make==="BMW"; const newDense=d.id>=470100&&d.id<=492999;
+ const wideToyota=(d.make==="Toyota"&&d.id>=459100&&d.id<=459799)||d.make==="BMW"; const newDense=d.id>=470100&&d.id<=499099;
  const widths=d.groups.map(g=>(wideToyota||d.id>=473100)&&g.physical?g.physical.cols:Math.max(...g.rows.map(r=>r.length)));
  const denseWidth=(d.stack?Math.max(...widths):widths.reduce((x,y)=>x+y,0))*((wideToyota||newDense)?24:16)+d.groups.length*14+18;
  shell.style.setProperty('--ecu-min-width',Math.max(0,denseWidth)+'px');
  if(denseWidth>560)addEl(bar,'small',' · Прокрутка ↔').className='ecu-map-scroll-note';
  for(const g of d.numberOnly||shown?d.groups:[...d.groups].reverse()){
-  const block=addEl(shell,'div','');block.className='ecu-map-bank';block.style.flex=String(g.width||Math.max(...g.rows.map(r=>r.length)));if(wideToyota||newDense){const cols=(wideToyota||d.id>=473100)?(g.physical?.cols||Math.max(...g.rows.map(r=>r.length))):Math.max(...g.rows.map(r=>r.length));block.style.minWidth="calc("+cols+" * clamp(21px,1.96vw,25px) + 10px)";}
-  addEl(block,'small',g.label).className='ecu-map-bank-title';const grid=addEl(block,'div','');grid.className='ecu-map-grid'+(g.pinRound?' ecu-map-round-pins':'');const cols=Math.max(...g.rows.map(r=>r.length));grid.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';
+  const block=addEl(shell,'div','');block.className='ecu-map-bank'+(g.numberOnly?' ecu-map-bank-number-only':'');block.style.flex=String(g.width||Math.max(...g.rows.map(r=>r.length)));if(wideToyota||newDense){const cols=(wideToyota||d.id>=473100)?(g.physical?.cols||Math.max(...g.rows.map(r=>r.length))):Math.max(...g.rows.map(r=>r.length));block.style.minWidth="calc("+cols+" * clamp(21px,1.96vw,25px) + 10px)";}
+  addEl(block,'small',g.label+(g.numberOnly&&!/только номера/i.test(g.label)?' · только номера':'' )).className='ecu-map-bank-title';const grid=addEl(block,'div','');grid.className='ecu-map-grid'+(g.pinRound?' ecu-map-round-pins':'');const cols=Math.max(...g.rows.map(r=>r.length));grid.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';
   function makePin(raw){const a=raw===''||raw===undefined?null:raw;const i=a===null?null:ecuIndex(a);if(!i){const space=addEl(grid,'i','');space.className='ecu-map-empty';return space}
    const localLabel=newDense&&String(a).startsWith(String(g.label)+'-')?String(a).slice(String(g.label).length+1):null;const b=addEl(grid,'button',localLabel??(String(a).includes('/')?String(a).split('/').pop():String(a).replace(/^[A-Za-z0-9]+[ .:-](?=[A-Za-z0-9])/ ,'')),()=>selectPin(i));b.id='p'+i;b.className=(pins[i]?'':'off');b.title=String(a)+' · '+(pins[i]||(d.unused.includes(String(a))?'Не используется в данном исполнении':'Назначение не подтверждено'));b.setAttribute('aria-label',b.title);return b}
-  if(g.physical&&!d.numberOnly){const P=g.physical,orig=shown;grid.classList.add('ecu-map-physical');grid.style.gridTemplateColumns='repeat('+P.cols+',minmax(0,1fr))';grid.style.gridTemplateRows='repeat('+P.lines+',minmax(0,1fr))';grid.style.setProperty('--pinrows',P.height||5);for(const [a,r,c,rs,cs] of P.cells){const b=makePin(a);b.style.gridColumn=(orig?c:P.cols-c-cs+2)+' / span '+cs;b.style.gridRow=r+' / span '+rs}}
-  else for(const srcRow of g.rows){const row=[...srcRow,...Array(cols-srcRow.length).fill(null)];for(const raw of d.numberOnly||shown?row:[...row].reverse())makePin(raw)}
-  for(const t of g.tabs||[g.tab].filter(Boolean)){const tab=addEl(block,'i','');tab.className='ecu-map-lever '+(['left','right'].includes(t)?(shown?t:t==='left'?'right':'left'):t);tab.title='Выступ корпуса по рисунку'}
+  if(g.physical&&!d.numberOnly&&!g.numberOnly){const P=g.physical,orig=shown;grid.classList.add('ecu-map-physical');grid.style.gridTemplateColumns='repeat('+P.cols+',minmax(0,1fr))';grid.style.gridTemplateRows='repeat('+P.lines+',minmax(0,1fr))';grid.style.setProperty('--pinrows',P.height||5);for(const [a,r,c,rs,cs] of P.cells){const b=makePin(a);b.style.gridColumn=(orig?c:P.cols-c-cs+2)+' / span '+cs;b.style.gridRow=r+' / span '+rs}}
+  else for(const srcRow of g.rows){const row=[...srcRow,...Array(cols-srcRow.length).fill(null)];for(const raw of d.numberOnly||g.numberOnly||shown?row:[...row].reverse())makePin(raw)}
+  for(const t of g.numberOnly?[]:(g.tabs||[g.tab].filter(Boolean))){const tab=addEl(block,'i','');tab.className='ecu-map-lever '+(['left','right'].includes(t)?(shown?t:t==='left'?'right':'left'):t);tab.title='Выступ корпуса по рисунку'}
  }
 }
 function renderEcuMap(){

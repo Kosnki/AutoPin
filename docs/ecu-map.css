@@ -71,3 +71,5 @@
 .ecu-map .ecu-map-triangle:before,.ecu-map .ecu-map-triangle:after{content:'';position:absolute;inset:0;clip-path:polygon(5% 0,95% 0,100% 14%,72% 100%,28% 100%,0 14%);z-index:-2;background:#728596}
 .ecu-map .ecu-map-triangle:after{inset:2px;z-index:-1;background:linear-gradient(#2b3c4b,#1a2934)}
 .ecu-map .ecu-map-triangle>div{position:relative}
+
+.ecu-map .ecu-map-bank-number-only{border-style:dashed!important;background:none!important}

@@ -206,8 +206,8 @@ function filterList(){
   for(const el of list.children){
    const entry=el.firstElementChild
    const id=Number(entry.dataset.ecuId),keyword=lancerProfiles.has(id)?' Lancer 10 Лансер':tahoeProfiles.has(id)?' Шевроле Chevrolet Тахо Tahoe 900':audiProfiles.has(id)?' Ауди Audi А4 Б5 A4 B5':w124Profiles.has(id)?' Mercedes-Benz Мерседес 124 W124':w221Profiles.has(id)?' Mercedes-Benz Мерседес 221 W221':ecuProfiles.has(id)?(' '+ecuProfiles.get(id).make+' '+({'Ford':'Форд','Chevrolet':'Шевроле','Hyundai':'Хёндай Хендай','Kia':'Киа','Jeep':'Джип Гранд Чероки Grand Cherokee WJ WG VM531','Mercedes-Benz':'Мерседес','Volkswagen':'Фольксваген VW','Skoda':'Шкода Škoda','Opel':'Опель','Toyota':'Тойота','Nissan':'Ниссан','Subaru':'Субару','Lada':'Лада','BMW':'БМВ','Daewoo':'Дэу Деу','Ravon':'Равон','Mitsubishi':'Мицубиси Митсубиси','Honda':'Хонда','Haval':'Хавал','Mazda':'Мазда','УАЗ':'UAZ','UAZ':'УАЗ','Audi':'Ауди','Suzuki':'Сузуки','Chery':'Чери Черри','Geely':'Джили'}[ecuProfiles.get(id).make]||'')+' '+(catalog.find(c=>c[0]===id)?.[1]||'')+((ecuProfiles.get(id).make==='Lada'&&/Renault/i.test(catalog.find(c=>c[0]===id)?.[1]||''))?' Рено':'')+' '+({passat:'Пассат',tiguan:'Тигуан',polo:'Поло',transporter:'Транспортер Транспортёр',octavia:'Октавия',rio:'Рио',sportage:'Спортейдж Спортедж Спортаж',x:'Икс Трейл Х Трейл Х-Трейл Икстрейл Икс-Трейл X-Trail XTrail',forester:'Форестер Форэстер'}[(catalog.find(c=>c[0]===id)?.[1]||'').toLowerCase().split(/[^a-z]+/).find(x=>['passat','tiguan','polo','transporter','octavia','rio','sportage','x','forester'].includes(x))]||'')):renaultProfiles.has(id)?' Renault Рено '+(catalog.find(c=>c[0]===id)?.[1]||''):''
-   const c=catalog.find(c=>c[0]===id);const toyotaAlias=ecuProfiles.get(id)?.make==='Toyota'?toyotaModelAliases(c?.[1]||''):c&&ecuMake(c)==='BMW'?(' БМВ BMW '+((c?.[1]+' '+c?.[3]).match(/E\d{2}/g)||[]).map(x=>x.replace('E','Е')).join(' ')):'';
-   el.hidden=!search.value.trim().split(/\s+/).every(v=>c&&ecuMake(c)==='BMW'&&/^[eе]\d{2}$/i.test(v)?((c[1]+' '+c[3]).match(/\bE\d{2}\b/gi)||[]).some(b=>b.toUpperCase()===v.toUpperCase().replace('Е','E')):norm(entry.textContent+keyword+toyotaAlias+expandedModelAliases(c?.[1]||'')).includes(norm(v)))
+   const c=catalog.find(c=>c[0]===id);const toyotaAlias=ecuProfiles.get(id)?.make==='Toyota'?toyotaModelAliases(c?.[1]||''):c&&ecuMake(c)==='BMW'?(' БМВ BMW '+((c?.[1]+' '+c?.[3]).match(/\b[EF]\d{2}\b/gi)||[]).map(x=>x.toUpperCase().replace('E','Е').replace('F','Ф')).join(' ')+(/\bF\d{2}\b/i.test(c?.[1]||'')?' F серия Ф серия':'')):'';
+   el.hidden=!search.value.trim().split(/\s+/).every(v=>c&&ecuMake(c)==='BMW'&&/^[eеfф]\d{2}$/i.test(v)?((c[1]+' '+c[3]).match(/\b[EF]\d{2}\b/gi)||[]).some(b=>b.toUpperCase()===v.toUpperCase().replace('Е','E').replace('Ф','F')):norm(entry.textContent+keyword+toyotaAlias+expandedModelAliases(c?.[1]||'')).includes(norm(v)))
   }
   list.scrollTop=0;return
  }
@@ -291,7 +291,7 @@ function ecuMake(c){
 function ecuModels(make){
  if(catalog.some(c=>ecuMake(c)===make)){search.hidden=false;search.placeholder='Мотор, кузов, блок, период'}
  list.replaceChildren()
- const modelList=catalog.filter(c=>ecuMake(c)===make);if(make==='BMW'){const body=c=>Number((c[1]+' '+c[3]).match(/E(\d+)/)?.[1]||999);modelList.sort((a,b)=>body(a)-body(b)||a[1].localeCompare(b[1])||a[0]-b[0]);}
+ const modelList=catalog.filter(c=>ecuMake(c)===make);if(make==='BMW'){const body=c=>{const m=(c[1]+' '+c[3]).match(/\b([EF])(\d{2})\b/i);return m?(m[1].toUpperCase()==='F'?1000:0)+Number(m[2]):9999};modelList.sort((a,b)=>body(a)-body(b)||a[1].localeCompare(b[1])||a[0]-b[0]);}
  if(make==='Honda'){const gen=c=>{const roman=c[1].match(/Civic\s+(XI|IX|VIII|VII|VI|IV|V|III|II|I|X)\b/i)?.[1]?.toUpperCase();return ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI'].indexOf(roman)+1};modelList.sort((a,b)=>gen(a)-gen(b)||a[1].localeCompare(b[1],'en',{numeric:true})||a[0]-b[0]);}
  for(const [id,name,ctrl,part,n] of modelList){
   const button=addEl(list,'button','',()=>activate(id))
@@ -300,7 +300,7 @@ function ecuModels(make){
   addEl(button,'b',name)
   button.append(ctrl)
   addEl(button,'br','')
-  const tm=ecuProfiles.get(id);const qualifier=((tm?.make==='Toyota'&&id>=459100&&id<=459799)||tm?.make==='BMW'||(id>=470100&&id<=492999))?(tm.numberOnly?' · торец не подтверждён':/частичн|partial/i.test(tm.note||'')?' · частичная схема':''):'';
+  const tm=ecuProfiles.get(id);const qualifier=((tm?.make==='Toyota'&&id>=459100&&id<=459799)||tm?.make==='BMW'||(id>=470100&&id<=499099))?(tm.numberOnly?' · торец не подтверждён':/частичн|partial/i.test(tm.note||'')?' · частичная схема':''):'';
   addEl(button,'small',part+qualifier+' · '+((lancerProfiles.has(id)||tahoeProfiles.has(id)||audiProfiles.has(id)||w124Profiles.has(id)||w221Profiles.has(id)||renaultProfiles.has(id)||ecuProfiles.has(id))?n+' позиций':mitsubishiProfiles.has(id)?'3 колодки':n===120||n===80?'2 колодки':n+' конт.'))
   favoriteRow(button,favoriteKey('ecu',id))
  }
