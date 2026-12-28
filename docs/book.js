@@ -1,5 +1,6 @@
 let page=null,category=0,part='',selectedMake=''
-const shelf=[null,[...families,...gazNextBlocks],misc,null,instrumentPanels]
+installUnifiedBooks(window.autoPinBookEntries||[])
+const shelf=[null,[...families,...gazNextBlocks,...unifiedNewBlocks],misc,null,instrumentPanels]
 const carSections=[[0,'ЭБУ'],[1,'Монтажный блок'],[instrumentCategory,'Приборная панель']]
 try{selectedMake=localStorage.getItem('autopin:make')||''}catch(e){}
 const noCarData='Информация отсутствует, но вы можете запросить добавление нужной распиновки через обратную связь.'
@@ -9,6 +10,7 @@ function addEl(parent,tag,value,click){
  parent.appendChild(e);return e
 }
 function bookMake(item){
+ if(item.make)return item.make
  if(gazNextBlocks.includes(item))return 'ГАЗ'
  return /^ИЖ(?:\s|$)/.test(item.name)?'ИЖ':'ВАЗ'
 }
@@ -55,7 +57,7 @@ function models(tab=category,make=selectedMake,pickMake=false){
  }
  let items=shelf[tab].map((item,i)=>[item,i])
  if(tab===1){const [spec]=items.splice(specIndex,1);items.splice(4,0,spec)}
- if(car)items=items.filter(([item])=>bookMake(item)===selectedMake)
+ if(car)items=items.filter(([item])=>bookMake(item)===selectedMake||unifiedBooks.get(item)?.legacyMake===selectedMake)
  if(tab===instrumentCategory)items.sort(([a],[b])=>a.name.localeCompare(b.name,'ru',{numeric:true}))
  items.forEach(([item,i])=>{
   const b=addEl(list,'button','',()=>openBook(tab,i))
@@ -64,7 +66,10 @@ function models(tab=category,make=selectedMake,pickMake=false){
   addEl(b,'b',item.name)
   addEl(b,'span',item.version)
   addEl(b,'br','')
-  addEl(b,'small',item.kind||(samaraPins.has(item)?'↻ Оборот · '+Object.keys(samaraPins.get(item)).length+' позиций · цвета проводов':backs.has(item)?'↻ Оборот · связи с выводами':Object.keys(item.groups).length>1?'Защита и часть выводов колодок':'Без выводов колодок'))
+  const entry=unifiedBooks.get(item)
+  const caption=entry?.partNumber||item.kind||(samaraPins.has(item)?'↻ Оборот · '+Object.keys(samaraPins.get(item)).length+' позиций · цвета проводов':backs.has(item)?'↻ Оборот · связи с выводами':Object.keys(item.groups).length>1?'Защита и часть выводов колодок':'Без выводов колодок')
+  const rearStatus=tab===1&&entry?(Object.keys(item.groups).some(g=>g!=='Защита'&&Object.keys(item.groups[g]||{}).length)?' · Оборот: есть назначения':' · Оборот: не подтверждён'):''
+  addEl(b,'small',caption+rearStatus)
   favoriteRow(b,bookFavoriteKey(tab,item))
  })
  if(tab===2)list.prepend(list.children[misc.indexOf(adapter9)])
@@ -73,6 +78,8 @@ function models(tab=category,make=selectedMake,pickMake=false){
  restoreList('models'+tab+(car?selectedMake:''))
 }
 function leaveBook(){
+ unifiedBoardObserver?.disconnect()
+ document.body.classList.remove('unified-reading')
  reverseState=null;page=null;category=0
  document.body.classList.remove('reading')
  $('#book').hidden=true
@@ -92,13 +99,19 @@ function openBook(tab,i,groupName,selected){
  document.body.classList.add('reading')
  $('#book').hidden=false
  $('#model').textContent=page.name+'　⌄'
- $('#controller').textContent=page.version
+ $('#controller').textContent=[page.version,unifiedBooks.get(page)?.partNumber].filter((v,i,a)=>v&&(i===0||!a[0]?.includes(v))).join(' · ')
  $('.primary').textContent='Поиск　⌄'
  $('#reset').hidden=false
  $('#reset').onclick=()=>{Object.assign(viewState,{list:false,mirror:false,large:false,portrait:false});drawBook(page.groups.Защита?'Защита':part,null)}
  drawBook(groupName,selected)
 }
 function drawBook(name,selected,terminal){
+ if((category===1||category===instrumentCategory)&&unifiedDraw(name,selected))return
+ return drawBookLegacy(name,selected,terminal)
+}
+function drawBookLegacy(name,selected,terminal){
+ unifiedBoardObserver?.disconnect()
+ document.body.classList.remove('unified-reading')
  reverseState=null
  $('#reset').hidden=false
  $('#reset').onclick=()=>{Object.assign(viewState,{list:false,mirror:false,large:false,portrait:false});drawBook(page.groups.Защита?'Защита':part,null)}
@@ -164,7 +177,7 @@ function drawBook(name,selected,terminal){
  else addEl(detail,'div',rear?'Выбери контакт внутри реле или предохранителя':'Выбери контакт или элемент')
  flipSetup7(head,()=>picked)
  const active=cells.querySelector('[aria-pressed=true]')
- if(selected)cells.scrollTop=active.offsetTop-cells.clientHeight/3
+ if(selected&&active)cells.scrollTop=active.offsetTop-cells.clientHeight/3
  if(page===adapter9){
    head.innerHTML='<b>Жгут ИКЗ</b><b>Модуль зажигания</b>'
    head.style.justifyContent='space-between'
@@ -195,6 +208,21 @@ function bookResults(){
  list.textContent=''
  const norm=t=>t.toLowerCase().replace(/ё/g,'е').replace(/^ф(?=\d)/,'f').replace(/^к(?=\d)/,'k')
  const q=norm(search.value.trim())
+ if((category===1||category===instrumentCategory)&&(!page.gazRear||unifiedBooks.get(page)?.noLegacyBack||unifiedBooks.get(page)?.excluded.size)){
+  for(const [name,ids] of unifiedRows(page,unifiedItemType(page,category)))for(const id of ids){
+   const [code,label]=unifiedEntry(page,name,id)||['',bookUnknown]
+   const compact=t=>norm(String(t)).replace(/\s+/g,'').replace(/х/g,'x').replace(/ш/g,'x')
+   const target=compact(name.split(' · ')[0]+'/'+id)
+   const addr=compact(q)
+   const extra=samaraPins.get(page)?.[name+'/'+id]
+   if(q&&!([name,id,code,label,name+' / '+id,extra?.color||'',extra?.harness||'',extra?.note||''].some(x=>norm(String(x)).includes(q))||target.includes(addr)))continue
+   const b=addEl(list,'button','',()=>{closeMenu();drawBook(name,id)})
+   addEl(b,'b',name+' / '+id);addEl(b,'span',(code?code+(name==='Защита'?' А':'')+' · ':'')+label)
+   favoriteRow(b,bookFavoriteKey(category,page,name,id))
+  }
+  if(!list.children.length)list.textContent='Совпадений в этой схеме нет'
+  sortFavoriteRows(list);return restoreList('results:'+queryText)
+ }
  for(const [name,data] of Object.entries(page.groups))for(const [id,[code,label]] of Object.entries(data)){
  const extra=samaraPins.get(page)?.[name+'/'+id]
  const rearPins=page.gazRear?.section===name?Object.values(page.gazRear.pins[id]||{}).flat():[]
@@ -218,11 +246,12 @@ function bookHelp(){
  addEl(list,'p',page.description||$('#info').textContent)
  if(page.gazRear)addEl(list,'p','Обозначения Galant: Б — белый, Г — голубой, Ж — жёлтый, З — зелёный, К — красный, Кч — коричневый, О — оранжевый, Р — розовый, С — серый, Ф — фиолетовый, Ч — чёрный. Второй код обозначает цвет полосы.')
  else addEl(list,'p','Цвета проводов по схеме могут отличаться. Ч — чёрный, Б — белый, Г — голубой, З — зелёный, Ж — жёлтый, О — оранжевый, П — красный, К — коричневый, Р — розовый, С — серый, Ф — фиолетовый. Вторая буква обозначает полосу.')
- addEl(list,'p','Увеличение открывает прокрутку. Цифры без буквы на блоке обозначают предохранители F. Серые заштрихованные места не описаны в этом исполнении. В списке доступны и позиции без точной привязки. Зеркальный вид — ответная часть. Для личной метки нажимай «Моя защёлка» до нужной стороны или снятия метки.')
- if(backs.get(page)?.figure===16)addEl(list,'p','Назначение пар клемм дано по альбому 2190, лист 15. Для 1118 и 2170 это сопоставление по совпадающей нумерации на чертежах. Проверяй исполнение и цепь. Релейная часть дана списком групп, без геометрии.')
- if(backs.has(page))addEl(list,'p','Оборот показывает выводы блока. Нажми на название колодки для увеличения. Бирюзовый — выбранный пин, золотой — связанные выводы. Цепи через реле не обязательно прозваниваются напрямую. Показаны известные ответвления без общих шин. Сверяй индекс блока.')
+ if(category===1||category===instrumentCategory)addEl(list,'p','Лицевая сторона показывает элементы защиты, оборот — разъёмы/выводы. Все подтверждённые разъёмы панели показаны одновременно. Неизвестные позиции отделены номерами или списком, цвета корпуса только по источнику. Золотой — выбранный контакт или связь; связь через реле не обязательно прозванивается напрямую.')
+ else addEl(list,'p','Увеличение открывает прокрутку. Цифры без буквы на блоке обозначают предохранители F. Серые заштрихованные места не описаны в этом исполнении. В списке доступны и позиции без точной привязки. Зеркальный вид — ответная часть. Для личной метки нажимай «Моя защёлка» до нужной стороны или снятия метки.')
+ if(!unifiedBooks.get(page)?.noLegacyBack&&!unifiedBooks.get(page)?.excluded.size&&backs.get(page)?.figure===16)addEl(list,'p','Назначение пар клемм дано по альбому 2190, лист 15. Для 1118 и 2170 это сопоставление по совпадающей нумерации на чертежах. Проверяй исполнение и цепь. Релейная часть дана списком групп, без геометрии.')
+ if(!unifiedBooks.get(page)?.noLegacyBack&&!unifiedBooks.get(page)?.excluded.size&&backs.has(page))addEl(list,'p','Оборот показывает выводы блока. Нажми на название колодки для увеличения. Бирюзовый — выбранный пин, золотой — связанные выводы. Цепи через реле не обязательно прозваниваются напрямую. Показаны известные ответвления без общих шин. Сверяй индекс блока.')
  if(category===1)addEl(list,'p','F — предохранитель, K — реле. Номер Ш или X указывает колодку. Перечислены связанные цепи, внутри блока возможны реле и перемычки. Пропущенные контакты могут быть подключены.')
- help8()
+ if(!unifiedBooks.get(page)?.noLegacyBack&&!unifiedBooks.get(page)?.excluded.size)help8()
  addEl(list,'b','Источники')
  for(const url of [page.url,...page.refs])addEl(list,'p',url).className='source'
  list.scrollTop=0
