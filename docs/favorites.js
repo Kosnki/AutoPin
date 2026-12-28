@@ -79,7 +79,7 @@ function favoriteEntry([type,scope,name,detail,section,contact]){
   if(i<0)return
   const item=shelf[scope][i]
   if(section===undefined)return [name,detail,()=>openBook(scope,i)]
-  const target=item.groups[section]?.[contact]
+  const target=(scope===1||scope===instrumentCategory)?unifiedEntry(item,section,contact):item.groups[section]?.[contact]
   if(!target)return
   return [section+' / '+contact,name+' · '+target[1],()=>openBook(scope,i,section,contact)]
  }
