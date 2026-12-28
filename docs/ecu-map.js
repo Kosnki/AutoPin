@@ -3,7 +3,7 @@ const ecuProfiles=new Map();
 const ecuRange=(a,b,p='')=>Array.from({length:b-a+1},(_,i)=>p+(a+i));
 const ecuRows=(n,w,p='')=>Array.from({length:Math.ceil(n/w)},(_,i)=>ecuRange(i*w+1,Math.min(n,(i+1)*w),p));
 function ecuDefine(d){
- d.id=Number(d.id);if(!['Ford','Chevrolet','Hyundai','Kia','Jeep','Mercedes-Benz','Volkswagen','Skoda','Opel','Toyota','Nissan','Subaru','Lada','BMW','Daewoo','Ravon','Mitsubishi','Honda','Haval','Mazda','УАЗ','UAZ','Audi','Suzuki','Chery','Geely','Renault','Volvo','Peugeot','Citroen','Lifan'].includes(d.make))throw Error('ECU make '+d.make);d.addresses=d.groups.flatMap(g=>g.rows.flat()).filter(a=>a!==null&&a!==undefined&&a!=='').map(String);d.n=d.addresses.length;
+ d.id=Number(d.id);if(!['Ford','Chevrolet','Hyundai','Kia','Jeep','Mercedes-Benz','Volkswagen','Skoda','Opel','Toyota','Nissan','Subaru','Lada','BMW','Daewoo','Ravon','Mitsubishi','Honda','Haval','Mazda','УАЗ','UAZ','Audi','Suzuki','Chery','Geely','Renault','Volvo','Peugeot','Citroen','Lifan','Lexus','ВАЗ','ГАЗ','СеАЗ'].includes(d.make))throw Error('ECU make '+d.make);d.addresses=d.groups.flatMap(g=>g.rows.flat()).filter(a=>a!==null&&a!==undefined&&a!=='').map(String);d.n=d.addresses.length;
  if(new Set(d.addresses).size!==d.n||ecuProfiles.has(d.id))throw Error('ECU duplicate addresses/profile '+d.id);
  d.assignments=d.assignments||{};d.sensors=d.sensors||[];d.unused=d.unused||[];
  ecuProfiles.set(d.id,d);catalog.push([d.id,d.name,d.ecu,d.sheet,d.n]);references[d.id]=d.doc;
@@ -13,14 +13,14 @@ function ecuIndex(a,id=profile[0]){const n=ecuProfiles.get(Number(id))?.addresse
 function loadEcuMap(id){
  const d=ecuProfiles.get(Number(id));unit='ЭБУ';count=d.n;banks=[];addresses=[];bank=0;
  for(const [a,t] of Object.entries(d.assignments)){const i=ecuIndex(a,id);if(!i)throw Error('ECU '+d.id+' '+a);pins[i]=t}
- for(const s of d.sensors){const links={};for(const [k,[a,t]] of Object.entries(s.links)){const i=a===null?null:ecuIndex(a,id);const desc=t||(i?pins[i]:null)||(typeof a==='string'?a:'Назначение не подтверждено');if(i){if(!pins[i])pins[i]=s.name+' · '+desc;links[k]=[i,desc]}else links[k]=[a,desc]}const g=s.geometry||(/диагностическ|OBD|DLC/i.test(s.name)&&!/шлюз|gateway|J533/i.test(s.name+' '+s.title)&&Object.keys(links).every(k=>/^([1-9]|1[0-6])$/.test(k))?{shape:'obd',rows:[ecuRange(1,8),ecuRange(9,16)],label:'SAE J1962 · трапециевидный порт',source:'https://www.te.com/en/product-348822-2.html'}:null);const geometry=g&&Object.keys(links).every(k=>g.rows.flat().map(String).includes(k))?g:null;plugs.push({...s,links,geometry,ecuMap:true})}
+ for(const s of d.sensors){const links={};for(const [k,[a,t]] of Object.entries(s.links)){const i=a===null?null:ecuIndex(a,id);const desc=t||(i?pins[i]:null)||(typeof a==='string'?a:'Назначение не подтверждено');if(i){if(!pins[i])pins[i]=s.name+' · '+desc;links[k]=[i,desc]}else links[k]=[a,desc]}const g=s.geometry||(!/12P|12[- ]?конт/i.test(s.name+' '+s.title)&&(d.id<540000||/OBD|J1962|16P|16[- ]?конт/i.test(s.name+' '+s.title))&&/диагностическ|OBD|DLC/i.test(s.name)&&!/шлюз|gateway|J533/i.test(s.name+' '+s.title)&&Object.keys(links).every(k=>/^([1-9]|1[0-6])$/.test(k))?{shape:'obd',rows:[ecuRange(1,8),ecuRange(9,16)],label:'SAE J1962 · трапециевидный порт',source:'https://www.te.com/en/product-348822-2.html'}:null);const geometry=g&&Object.keys(links).every(k=>g.rows.flat().map(String).includes(k))?g:null;plugs.push({...s,links,geometry,ecuMap:true})}
  for(const group of d.buses||[]){const indices=group.map(a=>ecuIndex(a,id));for(const i of indices)bus[i]=indices.filter(x=>x!==i)}
 }
 function drawEcuMap(){
  const d=ecuProfiles.get(Number(profile[0])),shell=$('.shell'),bar=$('#banks');bar.replaceChildren();const shown=d.view==='harness'?!ecu:ecu;
  // Niva Bosch M7.9.7 uses the same 81-cavity housing as VAZ.
  // Reuse the VAZ face, but map cavity numbers to the Niva profile's own indices.
- if([470101,470102].includes(d.id)){
+ if(d.vaz81||[470101,470102].includes(d.id)){
   shell.className='shell';shell.style.maxWidth='';shell.style.removeProperty('--ecu-min-width')
   return drawVaz81Face(shell,a=>{
    const i=ecuIndex(a),desc=pins[i]||(d.unused.includes(String(a))?'Не используется в данном исполнении':'Назначение не подтверждено')
@@ -33,16 +33,16 @@ function drawEcuMap(){
  addEl(bar,'small',d.sheet+' · '+(d.numberOnly?'Номера по схеме, вид торца не подтверждён':d.sideUnconfirmed?'Торец по рисунку · сторона не подписана':(d.faceLabel||'Расположение по заводскому рисунку'))).className='ecu-map-note';
  if(!d.numberOnly&&d.groups.some(g=>g.numberOnly))addEl(bar,'small',' · Пунктир: только номера, форма не подтверждена').className='ecu-map-note';
  shell.className='shell ecu-map-shell '+(d.numberOnly?'ecu-map-number-only':'')+(d.stack?' ecu-map-stack':'');shell.style.maxWidth='';shell.replaceChildren();
- const wideToyota=(d.make==="Toyota"&&d.id>=459100&&d.id<=459799)||d.make==="BMW"; const newDense=d.id>=470100&&d.id<=519999;
- const widths=d.groups.map(g=>(wideToyota||d.id>=473100)&&g.physical?g.physical.cols:Math.max(...g.rows.map(r=>r.length)));
+ const wideToyota=(d.make==="Toyota"&&d.id>=459100&&d.id<=459799)||d.make==="BMW"; const newDense=d.id>=470100&&d.id<=568999;
+ const displayCols=g=>g.physical?.displayCols|| (d.make==='Lexus'&&g.physical?.cols>32?Math.ceil(g.physical.cols/4):(g.physical?.cols||Math.max(...g.rows.map(r=>r.length)))); const widths=d.groups.map(g=>(wideToyota||d.id>=473100)&&g.physical?displayCols(g):Math.max(...g.rows.map(r=>r.length)));
  const denseWidth=(d.stack?Math.max(...widths):widths.reduce((x,y)=>x+y,0))*((wideToyota||newDense)?24:16)+d.groups.length*14+18;
  shell.style.setProperty('--ecu-min-width',Math.max(0,denseWidth)+'px');
  if(denseWidth>560)addEl(bar,'small',' · Прокрутка ↔').className='ecu-map-scroll-note';
  for(const g of d.numberOnly||shown?d.groups:[...d.groups].reverse()){
-  const block=addEl(shell,'div','');block.className='ecu-map-bank'+(g.numberOnly?' ecu-map-bank-number-only':'');block.style.flex=String(g.width||Math.max(...g.rows.map(r=>r.length)));if(wideToyota||newDense){const cols=(wideToyota||d.id>=473100)?(g.physical?.cols||Math.max(...g.rows.map(r=>r.length))):Math.max(...g.rows.map(r=>r.length));block.style.minWidth="calc("+cols+" * clamp(21px,1.96vw,25px) + 10px)";}
+  const block=addEl(shell,'div','');block.className='ecu-map-bank'+(g.numberOnly?' ecu-map-bank-number-only':'');block.style.flex=String(g.width||Math.max(...g.rows.map(r=>r.length)));if(wideToyota||newDense){const cols=(wideToyota||d.id>=473100)?displayCols(g):Math.max(...g.rows.map(r=>r.length));block.style.minWidth="calc("+cols+" * clamp(21px,1.96vw,25px) + 10px)";}
   addEl(block,'small',g.label+(g.numberOnly&&!/только номера/i.test(g.label)?' · только номера':'' )).className='ecu-map-bank-title';const grid=addEl(block,'div','');grid.className='ecu-map-grid'+(g.pinRound?' ecu-map-round-pins':'');const cols=Math.max(...g.rows.map(r=>r.length));grid.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';
   function makePin(raw){const a=raw===''||raw===undefined?null:raw;const i=a===null?null:ecuIndex(a);if(!i){const space=addEl(grid,'i','');space.className='ecu-map-empty';return space}
-   const localLabel=newDense&&String(a).startsWith(String(g.label)+'-')?String(a).slice(String(g.label).length+1):null;const b=addEl(grid,'button',localLabel??(String(a).includes('/')?String(a).split('/').pop():String(a).replace(/^[A-Za-z0-9]+[ .:-](?=[A-Za-z0-9])/ ,'')),()=>selectPin(i));b.id='p'+i;b.className=(pins[i]?'':'off');b.title=String(a)+' · '+(pins[i]||(d.unused.includes(String(a))?'Не используется в данном исполнении':'Назначение не подтверждено'));b.setAttribute('aria-label',b.title);return b}
+   const localLabel=newDense&&String(a).startsWith(String(g.label)+'-')?String(a).slice(String(g.label).length+1):null;const b=addEl(grid,'button',localLabel??(String(a).includes('/')?String(a).split('/').pop():String(a).replace(/^[A-Za-z0-9]+[ .:-](?=[A-Za-z0-9])/ ,'')),()=>selectPin(i));b.id='p'+i;if(d.id>=520000&&b.textContent.length>=4)b.style.fontSize=b.textContent.length===4?'clamp(6px,.75vw,9px)':'clamp(5px,.65vw,8px)';b.className=(pins[i]?'':'off');b.title=String(a)+' · '+(pins[i]||(d.unused.includes(String(a))?'Не используется в данном исполнении':'Назначение не подтверждено'));b.setAttribute('aria-label',b.title);return b}
   if(g.physical&&!d.numberOnly&&!g.numberOnly){const P=g.physical,orig=shown;grid.classList.add('ecu-map-physical');grid.style.gridTemplateColumns='repeat('+P.cols+',minmax(0,1fr))';grid.style.gridTemplateRows='repeat('+P.lines+',minmax(0,1fr))';grid.style.setProperty('--pinrows',P.height||5);for(const [a,r,c,rs,cs] of P.cells){const b=makePin(a);b.style.gridColumn=(orig?c:P.cols-c-cs+2)+' / span '+cs;b.style.gridRow=r+' / span '+rs}}
   else for(const srcRow of g.rows){const row=[...srcRow,...Array(cols-srcRow.length).fill(null)];for(const raw of d.numberOnly||g.numberOnly||shown?row:[...row].reverse())makePin(raw)}
   for(const t of g.numberOnly?[]:(g.tabs||[g.tab].filter(Boolean))){const tab=addEl(block,'i','');tab.className='ecu-map-lever '+(['left','right'].includes(t)?(shown?t:t==='left'?'right':'left'):t);tab.title='Выступ корпуса по рисунку'}
