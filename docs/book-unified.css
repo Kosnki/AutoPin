@@ -80,3 +80,25 @@
 .ub-shape-bevel-left:before{clip-path:polygon(10% 0,100% 0,100% 100%,10% 100%,0 50%);}
 .ub-shape-bevel-right:before{clip-path:polygon(0 0,90% 0,100% 50%,90% 100%,0 100%);}
 @media (orientation:portrait){#cells.ub-panel-canvas .ub-pin-layer:not(.ub-points)>.ub-pin{font-size:clamp(7px,1.8vw,13px);padding:0;}}
+
+/* Each contact number stays on one line, with its own fitted text size. Preserve
+   the board's geometry; only the glyphs inside a small cell are reduced. */
+#cells .ub-pin>.ub-pin-label{display:block;flex:none;white-space:nowrap;line-height:1.12;font-size:var(--ub-label-size,1em);font-weight:inherit;}
+#cells .ub-pin>small{flex:none;font-size:calc(var(--ub-label-size,1em)*.67);line-height:1.1;margin-top:.08em;}
+#cells.ub-panel-canvas .ub-pin-layer:not(.ub-points)>.ub-pin{height:92%;max-height:92%;padding:0;}
+#cells .ub-number-list>.ub-pin{max-width:100%;}
+
+#cells.ub-panel-canvas:not(.ub-zoom) .ub-board{min-width:var(--ub-reading-width,0px);align-self:flex-start;margin-inline:auto;}
+#cells.ub-panel-canvas.ub-zoom .ub-board{min-width:max(1000px,calc(var(--ub-reading-width,0px)*1.5));align-self:flex-start;margin-inline:auto;}
+@media (orientation:portrait){#cells.ub-panel-canvas .ub-pin-layer:not(.ub-points)>.ub-pin{font-size:clamp(9px,2.1vw,13px);}}
+/* Point cavities also need their complete inner height for the numeral. */
+#cells .ub-rear .ub-pin{padding:0;}
+#cells .ub-pin.ub-unconfirmed:not([aria-pressed=true]){color:#aab8c6;}
+
+/* Vertical connectors whose verified top or bottom corners are chamfered. */
+.ub-shape-bevel-top,.ub-shape-bevel-bottom{background:var(--ub-housing,#50677a);border:0;box-shadow:none;border-radius:.15em;}
+.ub-shape-bevel-top{clip-path:polygon(15% 0,85% 0,100% 10%,100% 100%,0 100%,0 10%);padding-top:clamp(5px,.7vw,10px);}
+.ub-shape-bevel-bottom{clip-path:polygon(0 0,100% 0,100% 90%,85% 100%,15% 100%,0 90%);padding-bottom:clamp(5px,.7vw,10px);}
+.ub-shape-bevel-top:before,.ub-shape-bevel-bottom:before{content:'';position:absolute;inset:2px;background:var(--ub-tint,#24313e);pointer-events:none;}
+.ub-shape-bevel-top:before{clip-path:polygon(15% 0,85% 0,100% 10%,100% 100%,0 100%,0 10%);}
+.ub-shape-bevel-bottom:before{clip-path:polygon(0 0,100% 0,100% 90%,85% 100%,15% 100%,0 90%);}

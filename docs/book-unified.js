@@ -1,6 +1,39 @@
 /* Unified Russian component books. Loaded after datasets, before book.js. */
 const unifiedBooks=new WeakMap(),unifiedNewBlocks=[];
-let unifiedBoardObserver=null;
+let unifiedBoardObserver=null, unifiedLabelObserver=null, unifiedLabelFrame=0;
+// Fit actual glyph bounds to each contact, not to the whole vehicle drawing.
+// A ResizeObserver keeps this correct after responsive layout/zoom and selection.
+function unifiedFitLabels(cells){
+ if(!cells.isConnected)return;
+ const ctx=document.createElement('canvas').getContext('2d');
+ const buttons=[...cells.querySelectorAll('.ub-pin')];
+ const updates=[];
+ for(const b of buttons){
+  const label=b.querySelector('.ub-pin-label');if(!label)continue;
+  const info=b.querySelector('small'),style=getComputedStyle(b),base=parseFloat(style.fontSize);
+  const w=b.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+  const h=b.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);
+  if(w<=0||h<=0||!base)continue;
+  let width=0;
+  if(ctx){ctx.font=`${style.fontWeight} ${base}px ${style.fontFamily}`;width=ctx.measureText(label.textContent).width;if(info){ctx.font=`${style.fontWeight} ${base*.67}px ${style.fontFamily}`;width=Math.max(width,ctx.measureText(info.textContent).width);}}
+  else width=base*Math.max(1,label.textContent.length)*.75;
+  const size=Math.max(1,Math.floor(Math.min(base,(w-.6)*base/Math.max(1,width),(h-.5)/(info?2.16:1.24))*10)/10);
+  updates.push([b,size+'px']);
+ }
+ for(const [b,size] of updates)if(b.style.getPropertyValue('--ub-label-size')!==size)b.style.setProperty('--ub-label-size',size);
+}
+function unifiedQueueLabelFit(cells){
+ if(unifiedLabelFrame)cancelAnimationFrame(unifiedLabelFrame);
+ unifiedLabelFrame=requestAnimationFrame(()=>{unifiedLabelFrame=0;unifiedFitLabels(cells);});
+}
+function unifiedObserveLabels(cells){
+ unifiedFitLabels(cells);unifiedQueueLabelFit(cells);
+ if(typeof ResizeObserver==='function'){
+  const observer=new ResizeObserver(()=>{if(!cells.isConnected){observer.disconnect();return;}cells.querySelector('.ub-board')?._ubMinWidth?.();unifiedQueueLabelFit(cells);});
+  unifiedLabelObserver=observer;observer.observe(cells);for(const b of cells.querySelectorAll('.ub-pin'))observer.observe(b);
+ }
+}
+
 const bookUnknown='Назначение контакта не подтверждено';
 function installUnifiedBooks(entries){
  const targets={block:families,panel:instrumentPanels};
@@ -122,7 +155,7 @@ function unifiedDraw(name,selected){
  const type=unifiedItemType(page,category),entry=unifiedBooks.get(page);
  const legacySafe=!entry?.noLegacyBack&&!entry?.excluded.size;
  if(!type)return false;
- diagramView.observer?.disconnect();unifiedBoardObserver?.disconnect();reverseState=null;
+ diagramView.observer?.disconnect();unifiedBoardObserver?.disconnect();unifiedLabelObserver?.disconnect();if(unifiedLabelFrame)cancelAnimationFrame(unifiedLabelFrame);unifiedLabelFrame=0;reverseState=null;
  const item=page,grid=$('#grid'),detail=$('#detail');
  if(type==='block'&&item.gazRear&&legacySafe&&!entry?.rear&&name!==undefined&&name!=='Защита'){
   drawBookLegacy(item.gazRear.section,selected??null);
@@ -151,7 +184,8 @@ function unifiedDraw(name,selected){
  const textNote=(value,parent=cells)=>addEl(parent,'small',value).className='ub-note';
  const mkAddress=(group,id,host,options={})=>{
   id=String(id);const addr=unifiedAddress(group,id),record=unifiedEntry(item,group,id),known=!!item.groups[group]?.[id];
-  const b=unifiedButton(host,id,()=>choose(addr),'ub-pin'+(options.kind?' ub-'+options.kind:''));
+  const b=unifiedButton(host,'',()=>choose(addr),'ub-pin'+(options.kind?' ub-'+options.kind:''));
+  addEl(b,'span',id).className='ub-pin-label';
   b.dataset.address=addr;b.dataset.key=id;b.dataset.group=group;b.setAttribute('aria-pressed','false');
   b.setAttribute('aria-label',group+' / '+id+' · '+(record?.[1]||bookUnknown));
   b.title=record?.[1]||bookUnknown;
@@ -168,6 +202,7 @@ function unifiedDraw(name,selected){
   part=group;try{localStorage.setItem('guide',JSON.stringify([category,shelf[category].indexOf(item),part]))}catch(e){}
   const matches=associated(addr);
   for(const [key,buttons] of nodeMap)for(const b of buttons){b.setAttribute('aria-pressed',String(key===addr));b.classList.toggle('ub-related',matches.includes(key)&&key!==addr)}
+  unifiedQueueLabelFit(cells);
   detail.replaceChildren();addEl(detail,'small',group);addEl(detail,'strong',id+(rec[0]?' · '+rec[0]+(group==='Защита'&&/^\d+(?:[.,]\d+)?$/.test(rec[0])?' А':''):''));addEl(detail,'div',rec[1]);
   // Keep old source-specific annotations available within the unified book.
   if(legacySafe&&(!entry||entry.legacy)){
@@ -201,12 +236,35 @@ function unifiedDraw(name,selected){
   const positioned=c=>!c.numberOnly&&c.kind!=='wires'&&Number(rear.width)>0&&Number(rear.height)>0&&[c.x,c.y,c.w,c.h].every(Number.isFinite)&&c.w>0&&c.h>0;
   const known=source.filter(positioned);
   const canvas=known.length?board(rear.width,rear.height,'ub-rear'):null;
+  if(type==='panel'&&canvas){
+   // If a narrow display cannot physically contain readable glyphs at fit-to-screen
+   // scale, keep the drawing's true proportions and allow canvas scrolling instead.
+   const minWidth=()=>{
+    const vw=window.innerWidth, gap=Math.max(1,Math.min(vw*.0022,4)),pad=Math.max(2,Math.min(vw*.004,7));
+    const labelH=Math.max(9,Math.min(vw*(vw<500?.021:.0105),15))*1.12+3;
+    let minimum=0;
+    for(const c of known){
+     const cols=Math.max(1,...(c.rows||[]).map(r=>r.length)),rows=Math.max(1,c.rows?.length||0);
+     const pts=c.points?.filter(p=>p[0]!==null),coords=axis=>[...new Set((pts||[]).map(p=>p[axis]))].sort((a,b)=>a-b);
+     const step=vals=>vals.length<2?100:Math.min(...vals.slice(1).map((v,i)=>v-vals[i]));
+     const dx=pts?.length?(cols>1?100/cols:step(coords(1))):100/cols,dy=pts?.length?(c.rows?.length?100/rows:step(coords(2))):100/rows;
+     const longest=Math.max(1,...unifiedCavities(c).map(n=>n.length));
+     const minCellW=Math.max(13,Math.min(28,longest*5.25+3));
+     const extraW=(c.shape==='bevel-left'||c.shape==='bevel-right')?1/.88:1;
+     const minHousingW=(minCellW*100/dx/(pts?.length ? .9 : 1)+gap*Math.max(0,cols-1)+2*pad+4)*extraW;
+     const extraH=(c.shape==='bevel-top'||c.shape==='bevel-bottom')?1/.88:1;
+     const minHousingH=(12.8*100/dy/(pts?.length ? .9 : .92)+gap*Math.max(0,rows-1)+Math.max(2*pad+4,10))*extraH+labelH;
+     minimum=Math.max(minimum,minHousingW*rear.width/c.w,minHousingH*rear.width/c.h);
+    }
+    canvas.style.setProperty('--ub-reading-width',Math.ceil(minimum)+'px');
+   };canvas._ubMinWidth=minWidth;minWidth();
+  }
   const housing=(c,host,absolute=false)=>{
    const pins=unifiedCavities(c);const wrapper=addEl(host,'section','');wrapper.className='ub-connector'+(absolute?' ub-positioned':' ub-detached');
    const label=addEl(wrapper,'b',c.group);label.className='ub-connector-label';
    if(absolute)place(wrapper,c.x,c.y,c.w,c.h,rear.width,rear.height);
    else textNote('Расположение на устройстве не подтверждено.',wrapper);
-   const shape=addEl(wrapper,'div','');shape.className='ub-housing ub-shape-'+(['rect','bevel-left','bevel-right','round','custom'].includes(c.shape)?c.shape:'unknown');
+   const shape=addEl(wrapper,'div','');shape.className='ub-housing ub-shape-'+(['rect','bevel-left','bevel-right','bevel-top','bevel-bottom','round','custom'].includes(c.shape)?c.shape:'unknown');
    if(c.color){const allowed=/^(white|red|black|blue|green|gray|brown|orange|yellow|#[0-9a-f]{3,8})$/i;if(allowed.test(c.color)){shape.style.setProperty('--ub-housing',c.color);const tints={white:'#76818a',red:'#702832',black:'#222c35',blue:'#294b78',green:'#24574b',gray:'#4e5e6d',brown:'#604938',orange:'#895b38',yellow:'#85743c'};shape.style.setProperty('--ub-tint',tints[c.color.toLowerCase()]||c.color);}}
    if(!c.shape||c.shape==='custom'||c.shapeUnconfirmed)shape.classList.add('ub-shape-unconfirmed');
    if(['top','bottom','left','right'].includes(c.tab)){const tab=addEl(shape,'i','');tab.className='ub-latch ub-latch-'+c.tab;tab.setAttribute('aria-label','Защёлка '+({top:'сверху',bottom:'снизу',left:'слева',right:'справа'}[c.tab]));}
@@ -238,10 +296,11 @@ function unifiedDraw(name,selected){
   
  }
  if(entry?.unknown)textNote(entry.unknown);
- if(cells.querySelector('.ub-board'))unifiedButton(head,'Увеличить',()=>{const wide=cells.classList.toggle('ub-zoom');head.querySelector('.ub-zoom-toggle').textContent=wide?'Уменьшить':'Увеличить';},'ub-zoom-toggle');
+ if(cells.querySelector('.ub-board'))unifiedButton(head,'Увеличить',()=>{const wide=cells.classList.toggle('ub-zoom');head.querySelector('.ub-zoom-toggle').textContent=wide?'Уменьшить':'Увеличить';unifiedQueueLabelFit(cells);},'ub-zoom-toggle');
  $('#badge').textContent=type==='panel'?'Панель приборов':'Блок';$('#info').textContent=side==='front'?'Лицевая сторона — выберите предохранитель или реле.':'Выберите контакт. Неподтверждённые места отмечены.';
  $('#reset').hidden=false;$('#reset').onclick=()=>drawBook(side==='front'?'Защита':part||'__rear__',null);
  if(selected!==null&&selected!==undefined){const addr=unifiedAddress(unifiedGroup(item,name||part),selected);if(nodeMap.has(addr))choose(addr);else addEl(detail,'div','Контакт не подтверждён для этой стороны.');}
  else addEl(detail,'div','Выбери контакт или элемент');
+ unifiedObserveLabels(cells);
  return true;
 }
