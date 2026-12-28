@@ -33,7 +33,7 @@ function drawEcuMap(){
  addEl(bar,'small',d.sheet+' · '+(d.numberOnly?'Номера по схеме, вид торца не подтверждён':d.sideUnconfirmed?'Торец по рисунку · сторона не подписана':(d.faceLabel||'Расположение по заводскому рисунку'))).className='ecu-map-note';
  if(!d.numberOnly&&d.groups.some(g=>g.numberOnly))addEl(bar,'small',' · Пунктир: только номера, форма не подтверждена').className='ecu-map-note';
  shell.className='shell ecu-map-shell '+(d.numberOnly?'ecu-map-number-only':'')+(d.stack?' ecu-map-stack':'');shell.style.maxWidth='';shell.replaceChildren();
- const wideToyota=(d.make==="Toyota"&&d.id>=459100&&d.id<=459799)||d.make==="BMW"; const newDense=d.id>=470100&&d.id<=568999;
+ const wideToyota=(d.make==="Toyota"&&d.id>=459100&&d.id<=459799)||d.make==="BMW"; const newDense=d.id>=470100&&d.id<=588999;
  const displayCols=g=>g.physical?.displayCols|| (d.make==='Lexus'&&g.physical?.cols>32?Math.ceil(g.physical.cols/4):(g.physical?.cols||Math.max(...g.rows.map(r=>r.length)))); const widths=d.groups.map(g=>(wideToyota||d.id>=473100)&&g.physical?displayCols(g):Math.max(...g.rows.map(r=>r.length)));
  const denseWidth=(d.stack?Math.max(...widths):widths.reduce((x,y)=>x+y,0))*((wideToyota||newDense)?24:16)+d.groups.length*14+18;
  shell.style.setProperty('--ecu-min-width',Math.max(0,denseWidth)+'px');
