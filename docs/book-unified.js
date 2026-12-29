@@ -233,6 +233,8 @@ function unifiedDraw(name,selected){
   if(hasRear)unifiedButton(head,'Оборотная сторона',()=>flip('rear')).setAttribute('aria-pressed',String(side==='rear'));
  }else addEl(head,'b','Приборная панель · вид со стороны разъёмов');
  const cells=addEl(grid,'div','');cells.id='cells';cells.className='ub-canvas'+(type==='panel'?' ub-panel-canvas':'');
+ // Keep this notice outside the scrolling canvas so it is always visible below the drawing.
+ if(type==='block'&&!hasRear){const n=addEl(grid,'div','Информация об обратной стороне отсутствует.');n.className='ub-rear-missing';n.setAttribute('role','note');}
  const textNote=(value,parent=cells)=>addEl(parent,'small',value).className='ub-note';
  const mkAddress=(group,id,host,options={})=>{
   id=String(id);const addr=unifiedAddress(group,id),record=unifiedEntry(item,group,id),known=!!item.groups[group]?.[id];
