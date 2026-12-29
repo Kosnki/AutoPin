@@ -265,7 +265,7 @@ function unifiedDraw(name,selected){
   const positioned=c=>!c.numberOnly&&c.kind!=='wires'&&Number(rear.width)>0&&Number(rear.height)>0&&[c.x,c.y,c.w,c.h].every(Number.isFinite)&&c.w>0&&c.h>0;
   const known=source.filter(positioned);
   const canvas=known.length?board(rear.width,rear.height,'ub-rear'):null;
-  if(canvas&&(type==='panel'||known.some(c=>c.points?.length))){
+  if(canvas){
    // If a narrow display cannot physically contain readable glyphs at fit-to-screen
    // scale, keep the drawing's true proportions and allow canvas scrolling instead.
    const minWidth=()=>{
