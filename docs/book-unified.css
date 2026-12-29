@@ -107,3 +107,30 @@
 /* All populated rear cavity boards scroll at a readable scale, including regular mounting-block grids. */
 #cells.ub-canvas:not(.ub-panel-canvas) .ub-rear{min-width:max(400px,var(--ub-reading-width,0px));}
 #cells .ub-detached .ub-pin-layer.ub-points>.ub-pin{min-width:0;min-height:0;}
+
+/* Component boards: one scale on both axes, including tall/narrow fuse boxes.
+   Default is full-board overview. Zoom intentionally permits scrolling. */
+#cells.ub-canvas:not(.ub-zoom) .ub-front {
+ width:var(--ub-fit,100%);min-width:0;min-height:0;
+ max-width:100%;height:auto;align-self:center;flex:none;
+ box-sizing:border-box;overflow:hidden;
+}
+#cells.ub-canvas.ub-zoom .ub-front{
+ width:max(100%,calc(var(--ub-fit,400px)*1.75));min-width:0;
+ min-height:0;height:auto;align-self:flex-start;box-sizing:border-box;
+}
+#cells .ub-front > .ub-pin{box-sizing:border-box;margin:0;min-height:0;min-width:0;line-height:1.04;}
+
+#cells .ub-front .ub-pin-label,#cells .ub-front .ub-pin small{
+ max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;
+}
+
+#cells .ub-front>.ub-pin{padding:0;}
+#cells .ub-front>.ub-pin.ub-compact-label>small{display:none;}
+#cells .ub-front .ub-pin-label{max-height:100%;}
+
+#cells .ub-wire-board .ub-board-reference{
+ position:absolute;display:flex;align-items:center;justify-content:center;overflow:hidden;
+ border:1px solid #576774;border-radius:.2em;color:#aab8c6;background:#24313e;
+ font-size:clamp(7px,1vw,14px);white-space:nowrap;pointer-events:none;box-sizing:border-box;
+}

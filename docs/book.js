@@ -268,7 +268,7 @@ function bookResults(){
  list.textContent=''
  const norm=t=>t.toLowerCase().replace(/ё/g,'е').replace(/^ф(?=\d)/,'f').replace(/^к(?=\d)/,'k')
  const q=norm(search.value.trim())
- if((category===1||category===instrumentCategory)&&(!page.gazRear||unifiedBooks.get(page)?.noLegacyBack||unifiedBooks.get(page)?.excluded.size)){
+ if(category===1||category===instrumentCategory){
   for(const [name,ids] of unifiedRows(page,unifiedItemType(page,category)))for(const id of ids){
    const [code,label]=unifiedEntry(page,name,id)||['',bookUnknown]
    const compact=t=>norm(String(t)).replace(/\s+/g,'').replace(/х/g,'x').replace(/ш/g,'x')
@@ -309,7 +309,7 @@ function bookHelp(){
  if(category===1||category===instrumentCategory)addEl(list,'p','Лицевая сторона показывает элементы защиты, оборот — разъёмы/выводы. Все подтверждённые разъёмы панели показаны одновременно. Неизвестные позиции отделены номерами или списком, цвета корпуса только по источнику. Золотой — выбранный контакт или связь; связь через реле не обязательно прозванивается напрямую.')
  else addEl(list,'p','Увеличение открывает прокрутку. Цифры без буквы на блоке обозначают предохранители F. Серые заштрихованные места не описаны в этом исполнении. В списке доступны и позиции без точной привязки. Зеркальный вид — ответная часть. Для личной метки нажимай «Моя защёлка» до нужной стороны или снятия метки.')
  if(!unifiedBooks.get(page)?.noLegacyBack&&!unifiedBooks.get(page)?.excluded.size&&backs.get(page)?.figure===16)addEl(list,'p','Назначение пар клемм дано по альбому 2190, лист 15. Для 1118 и 2170 это сопоставление по совпадающей нумерации на чертежах. Проверяй исполнение и цепь. Релейная часть дана списком групп, без геометрии.')
- if(!unifiedBooks.get(page)?.noLegacyBack&&!unifiedBooks.get(page)?.excluded.size&&backs.has(page))addEl(list,'p','Оборот показывает выводы блока. Нажми на название колодки для увеличения. Бирюзовый — выбранный пин, золотой — связанные выводы. Цепи через реле не обязательно прозваниваются напрямую. Показаны известные ответвления без общих шин. Сверяй индекс блока.')
+ if(!unifiedBooks.get(page)?.noLegacyBack&&!unifiedBooks.get(page)?.excluded.size&&backs.has(page))addEl(list,'p','Оборот показывает все известные колодки одновременно. Для мелких выводов используй «Увеличить». Золотой — выбранный контакт или связь. Цепи через реле не обязательно прозваниваются напрямую. Показаны известные ответвления без общих шин. Сверяй индекс блока.')
  if(category===1)addEl(list,'p','F — предохранитель, K — реле. Номер Ш или X указывает колодку. Перечислены связанные цепи, внутри блока возможны реле и перемычки. Пропущенные контакты могут быть подключены.')
  if(!unifiedBooks.get(page)?.noLegacyBack&&!unifiedBooks.get(page)?.excluded.size)help8()
  addEl(list,'b','Источники')
