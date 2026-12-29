@@ -104,6 +104,6 @@
 .ub-shape-bevel-top:before{clip-path:polygon(15% 0,85% 0,100% 10%,100% 100%,0 100%,0 10%);}
 .ub-shape-bevel-bottom:before{clip-path:polygon(0 0,100% 0,100% 90%,85% 100%,15% 100%,0 90%);}
 
-/* Irregular cavity boards scroll at a readable scale, including mounting blocks. */
+/* All populated rear cavity boards scroll at a readable scale, including regular mounting-block grids. */
 #cells.ub-canvas:not(.ub-panel-canvas) .ub-rear{min-width:max(400px,var(--ub-reading-width,0px));}
 #cells .ub-detached .ub-pin-layer.ub-points>.ub-pin{min-width:0;min-height:0;}
