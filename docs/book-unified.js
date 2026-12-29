@@ -10,17 +10,23 @@ function unifiedFitLabels(cells){
  const updates=[];
  for(const b of buttons){
   const label=b.querySelector('.ub-pin-label');if(!label)continue;
-  const info=b.querySelector('small'),style=getComputedStyle(b),base=parseFloat(style.fontSize);
+  const info=b.querySelector('small'),isFront=!!b.closest('.ub-front'),style=getComputedStyle(b),base=parseFloat(style.fontSize);
   const w=b.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
   const h=b.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);
-  if(w<=0||h<=0||!base)continue;
+  const compact=isFront&&!!info&&h<12;
+  if(w<=0||h<=0||!base){if(isFront)updates.push([b,'.5px',true]);continue;}
   let width=0;
-  if(ctx){ctx.font=`${style.fontWeight} ${base}px ${style.fontFamily}`;width=ctx.measureText(label.textContent).width;if(info){ctx.font=`${style.fontWeight} ${base*.67}px ${style.fontFamily}`;width=Math.max(width,ctx.measureText(info.textContent).width);}}
+  if(ctx){ctx.font=`${style.fontWeight} ${base}px ${style.fontFamily}`;width=ctx.measureText(label.textContent).width;if(info&&!compact){ctx.font=`${style.fontWeight} ${base*.67}px ${style.fontFamily}`;width=Math.max(width,ctx.measureText(info.textContent).width);}}
   else width=base*Math.max(1,label.textContent.length)*.75;
-  const size=Math.max(1,Math.floor(Math.min(base,(w-.6)*base/Math.max(1,width),(h-.5)/(info?2.16:1.24))*10)/10);
-  updates.push([b,size+'px']);
+  const heightLimit=(h-.5)/(info&&!compact?2.16:1.24);
+  const widthLimit=(w-.6)*base/Math.max(1,width);
+  // Long source labels are kept in full in accessible names and the detail
+  // pane; on the overview an ellipsis is more useful than 1px lettering.
+  const readable=b.closest('.ub-front')&&label.textContent.length>12?Math.min(8,heightLimit,base):0;
+  const size=Math.max(isFront ? .5 : 1,Math.floor(Math.min(base,Math.max(readable,widthLimit),heightLimit)*10)/10);
+  updates.push([b,size+'px',compact]);
  }
- for(const [b,size] of updates)if(b.style.getPropertyValue('--ub-label-size')!==size)b.style.setProperty('--ub-label-size',size);
+ for(const [b,size,compact] of updates){if(b.style.getPropertyValue('--ub-label-size')!==size)b.style.setProperty('--ub-label-size',size);b.classList.toggle('ub-compact-label',!!compact);}
 }
 function unifiedQueueLabelFit(cells){
  if(unifiedLabelFrame)cancelAnimationFrame(unifiedLabelFrame);
@@ -115,11 +121,39 @@ function installUnifiedBooks(entries){
 }
 function unifiedItemType(item,tab){return tab===instrumentCategory?'panel':tab===1?'block':null;}
 function unifiedFront(item){
- const entry=unifiedBooks.get(item);
- if(entry?.front)return entry.front;
- const base=physical.get(item);
+ const entry=unifiedBooks.get(item),base=physical.get(item);
+ if(entry?.front){
+  const front=entry.front;
+  // Some verified upgrades kept only positions with documented functions.
+  // Restore the original drawing's unassigned sockets only if this exact
+  // block and the entire shared geometry agree, never copy another variant.
+  if(entry.legacy&&base&&Math.abs(base.w-front.width)<1e-6&&Math.abs(base.h-front.height)<1e-6){
+   const same=front.items.every(f=>{const rect=base.boxes[f.id];return !!rect&&[f.x,f.y,f.w,f.h].every((v,i)=>Math.abs(v-rect[i])<1e-6)});
+   if(same){
+    const mapped=new Set(front.items.map(f=>String(f.id)));
+    return {...front,items:[...front.items,...Object.entries(base.boxes).filter(([id])=>!mapped.has(id)).map(([id,[x,y,w,h]])=>({id,x,y,w,h,kind:/^[KR]/i.test(id)?'relay':'fuse'}))]};
+   }
+  }
+  return front;
+ }
  if(!base)return null;
- return {width:base.w,height:base.h,items:Object.entries(base.boxes).map(([id,[x,y,w,h]])=>({id,x,y,w,h,kind:/^K/i.test(id)?'relay':'fuse'})),note:base.note};
+ return {width:base.w,height:base.h,items:Object.entries(base.boxes).map(([id,[x,y,w,h]])=>({id,x,y,w,h,kind:/^[KR]/i.test(id)?'relay':'fuse'})),note:base.note};
+}
+function unifiedHasRear(item,rear=unifiedRear(item,'block')){
+ return !!(rear?.connectors?.some(c=>!c.numberOnly&&unifiedCavities(c).length)||
+  Object.entries(item.groups).some(([g,values])=>g!=='Защита'&&Object.keys(values).length));
+}
+// Render the original diagram at one uniform scale. Tall legacy drawings were
+// formerly turned 90 degrees in landscape; keep that same documented orientation.
+function unifiedFrontGeometry(front,rotate=false){
+ const items=(front.items||[]).filter(f=>[f.x,f.y,f.w,f.h].every(Number.isFinite)&&f.w>0&&f.h>0);
+ const left=Math.min(0,...items.map(f=>f.x)),top=Math.min(0,...items.map(f=>f.y));
+ const right=Math.max(front.width,...items.map(f=>f.x+f.w)),bottom=Math.max(front.height,...items.map(f=>f.y+f.h));
+ const W=right-left,H=bottom-top,pad=Math.max(.001,Math.min(W,H)*.035);
+ const width=W+2*pad,height=H+2*pad;
+ const mapped=items.map(f=>({...f,x:f.x-left+pad,y:f.y-top+pad}));
+ return rotate?{width:height,height:width,items:mapped.map(f=>({...f,x:f.y,y:width-f.x-f.w,w:f.h,h:f.w})),turned:true}:
+  {width,height,items:mapped,turned:false};
 }
 function unifiedLegacyAddress(item,label,k){if(label.startsWith('Колодка №')&&backs.get(item)?.figure===16)label=Number(k)<=56?'Выводы F':'Выводы реле';if(label==='Силовые')label='Выводы F';return label+'/'+k;}
 function unifiedRear(item,type){
@@ -164,6 +198,7 @@ function unifiedEntry(item,group,id){
  group=unifiedGroup(item,group);id=String(id);
  const found=item.groups[group]?.[id];if(found)return found;
  const type=unifiedBooks.get(item)?.type||(instrumentPanels.includes(item)?'panel':'block');
+ if(type==='block'&&group==='Защита'&&unifiedFront(item)?.items.some(f=>String(f.id)===id))return ['', 'Положение элемента известно, назначение не подтверждено'];
  if(unifiedRear(item,type)?.connectors?.some(c=>c.group===group&&unifiedCavities(c).includes(id)))return ['',bookUnknown];
  return null;
 }
@@ -182,29 +217,21 @@ function unifiedDraw(name,selected){
  if(!type)return false;
  diagramView.observer?.disconnect();unifiedBoardObserver?.disconnect();unifiedLabelObserver?.disconnect();if(unifiedLabelFrame)cancelAnimationFrame(unifiedLabelFrame);unifiedLabelFrame=0;reverseState=null;
  const item=page,grid=$('#grid'),detail=$('#detail');
- if(type==='block'&&item.gazRear&&legacySafe&&!entry?.rear&&name!==undefined&&name!=='Защита'){
-  drawBookLegacy(item.gazRear.section,selected??null);
-  for(const button of $('#sections').querySelectorAll('button')){if(button.textContent==='Защита')button.textContent='Лицевая сторона';else if(button.textContent===item.gazRear.section)button.textContent='Оборотная сторона';}
-  return true;
- }
  document.body.classList.add('unified-reading');grid.replaceChildren();detail.replaceChildren();detail.classList.remove('instrument-detail');
  const head=addEl(grid,'div','');head.id='sections';head.className='ub-toolbar';
- const side=type==='block'&&(name==='Защита'||!name)?'front':'rear';
+ const front=unifiedFront(item),rear=unifiedRear(item,type),links=unifiedConnections(item);
+ const hasRear=type==='block'&&unifiedHasRear(item,rear);
+ const side=type==='block'&&(name==='Защита'||!name||!hasRear)?'front':'rear';
  const dataRows=unifiedRows(item,type);
  part=side==='front'?'Защита':unifiedGroup(item,name||[...dataRows.keys()].find(g=>g!=='Защита')||'');
  if(type==='panel'&&part==='Защита')part=[...dataRows.keys()].find(g=>g!=='Защита')||'';
  try{localStorage.setItem('guide',JSON.stringify([category,shelf[category].indexOf(item),part]))}catch(e){}
- const front=unifiedFront(item),rear=unifiedRear(item,type),links=unifiedConnections(item);
  const nodeMap=new Map();let picked=null;
  const flip=(next)=>{const first=[...dataRows.keys()].find(g=>g!=='Защита');drawBook(next==='front'?'Защита':first||'__rear__',null);};
  if(type==='block'){
   unifiedButton(head,'Лицевая сторона',()=>flip('front')).setAttribute('aria-pressed',String(side==='front'));
-  unifiedButton(head,'Оборотная сторона',()=>flip('rear')).setAttribute('aria-pressed',String(side==='rear'));
+  if(hasRear)unifiedButton(head,'Оборотная сторона',()=>flip('rear')).setAttribute('aria-pressed',String(side==='rear'));
  }else addEl(head,'b','Приборная панель · вид со стороны разъёмов');
- if(legacySafe&&type==='block'&&(!entry||entry.legacy)){
-  // Preserve all legacy diagrams, terminal drilldown, wire colours and traces when requested.
-  unifiedButton(head,'Подробная схема',()=>drawBookLegacy(part==='__rear__'?'Защита':part,picked?unifiedSplit(picked)[1]:null),'ub-legacy');
- }
  const cells=addEl(grid,'div','');cells.id='cells';cells.className='ub-canvas'+(type==='panel'?' ub-panel-canvas':'');
  const textNote=(value,parent=cells)=>addEl(parent,'small',value).className='ub-note';
  const mkAddress=(group,id,host,options={})=>{
@@ -213,7 +240,7 @@ function unifiedDraw(name,selected){
   addEl(b,'span',id).className='ub-pin-label';
   b.dataset.address=addr;b.dataset.key=id;b.dataset.group=group;b.setAttribute('aria-pressed','false');
   b.setAttribute('aria-label',group+' / '+id+' · '+(record?.[1]||bookUnknown));
-  b.title=record?.[1]||bookUnknown;
+  b.title=(record?.[0]?record[0]+(group==='Защита'?' А':'')+' · ':'')+(record?.[1]||bookUnknown);
   const role=String(record?.[1]||'').trim();
   const unused=/^(?:не используется|не установлен(?:а|о)?(?:\s|$)|не задействован(?:а|о)?(?:\s|$)|не назначен(?:а|о)?(?:\s|$)|резерв(?:ный)?(?:\s|$|[.,(])|пусто(?:\s|$)|not (?:occupied|used)\b)/i.test(role);
   const uncertain=/^(?:не подтвержд[её]н(?:а|о)?(?:\s|$)|назначение не установлено|неизвестно(?:\s|$)|не определено(?:\s|$))/i.test(role);
@@ -230,7 +257,7 @@ function unifiedDraw(name,selected){
   picked=addr;const [group,id]=unifiedSplit(addr),rec=unifiedEntry(item,group,id)||['',bookUnknown];
   part=group;try{localStorage.setItem('guide',JSON.stringify([category,shelf[category].indexOf(item),part]))}catch(e){}
   const matches=associated(addr);
-  for(const [key,buttons] of nodeMap)for(const b of buttons){b.setAttribute('aria-pressed',String(key===addr));b.classList.toggle('ub-related',matches.includes(key)&&key!==addr)}
+  for(const b of new Set([...nodeMap.values()].flat())){const active=(nodeMap.get(addr)||[]).includes(b);b.setAttribute('aria-pressed',String(active));b.classList.toggle('ub-related',!active&&matches.some(key=>(nodeMap.get(key)||[]).includes(b)))}
   unifiedQueueLabelFit(cells);
   detail.replaceChildren();addEl(detail,'small',group);addEl(detail,'strong',id+(rec[0]?' · '+rec[0]+(group==='Защита'&&/^\d+(?:[.,]\d+)?$/.test(rec[0])?' А':''):''));addEl(detail,'div',rec[1]);
   // Keep old source-specific annotations available within the unified book.
@@ -238,6 +265,20 @@ function unifiedDraw(name,selected){
    if(category===1&&group!=='Защита'){pinDetails8(detail,addr);const peers=connected8(addr);if(peers?.length){addEl(detail,'p','Прямые связи по плате (проверены ранее)');for(const target of peers){const [g,k]=unifiedSplit(target);unifiedButton(detail,target,()=>drawBook(g,k),'ub-jump');}}}
    if(category===1&&group==='Защита')partNote8(detail,id);
    if(type==='panel'&&item.harnessLinks)showInstrumentLink(detail,item,group,id);
+  }
+  if(type==='block'&&item.gazRear&&group===item.gazRear.section){
+   const terminalGroup=id+' · клеммы';
+   const records=item.groups[terminalGroup]||{};
+   if(Object.keys(records).length){
+    addEl(detail,'p','Выводы этого держателя / провода:');
+    for(const k of Object.keys(records))unifiedButton(detail,k+' · '+records[k][1],()=>drawBook(terminalGroup,k),'ub-jump');
+   }
+  }
+  if(group==='Защита'){
+   if(item.gazRear&&item.groups[item.gazRear.section]?.[id])unifiedButton(detail,'Клеммы и провода '+id,()=>drawBook(item.gazRear.section,id),'ub-jump');
+   const baseId=id.replace(/\*$/,'');
+   const variants=[baseId,baseId+'*'].filter(k=>k!==id&&item.groups.Защита?.[k]);
+   if(variants.length){addEl(detail,'p','Другое исполнение этой же позиции:');for(const v of variants)unifiedButton(detail,v+' · '+item.groups.Защита[v][1],()=>drawBook('Защита',v),'ub-jump');}
   }
   if(matches.length){
    addEl(detail,'p','Связанные цепи по схеме (не обязательно прямая прозвонка).');
@@ -248,20 +289,87 @@ function unifiedDraw(name,selected){
   detail.scrollTop=0;$('#badge').textContent=group==='Защита'?id:group+' / '+id;$('#info').textContent=rec[1];
  }
  const place=(el,x,y,w,h,W,H)=>{Object.assign(el.style,{left:100*x/W+'%',top:100*y/H+'%',width:100*w/W+'%',height:100*h/H+'%'});};
- const board=(W,H,cls)=>{const b=addEl(cells,'div','');b.className='ub-board '+cls;b.style.aspectRatio=W+' / '+H;if(type==='panel'){const fit=()=>{const h=cells.clientHeight;if(h>0)b.style.setProperty('--ub-fit',Math.max(120,Math.floor((h-24)*W/H))+'px');};fit();if(typeof ResizeObserver==='function'){unifiedBoardObserver=new ResizeObserver(fit);unifiedBoardObserver.observe(cells);}}return b;};
+ const board=(W,H,cls)=>{
+  const b=addEl(cells,'div','');b.className='ub-board '+cls;b.style.aspectRatio=W+' / '+H;
+  if(type==='panel'||cls==='ub-front'){
+   const fit=()=>{
+    const h=cells.clientHeight,w=cells.clientWidth;if(!h||!w)return;
+    if(type==='panel'){b.style.setProperty('--ub-fit',Math.max(120,Math.floor((h-24)*W/H))+'px');return;}
+    const cs=getComputedStyle(cells),bs=getComputedStyle(b);
+    const innerW=w-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-parseFloat(bs.marginLeft||0)-parseFloat(bs.marginRight||0)-4;
+    const innerH=h-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-parseFloat(bs.marginTop||0)-parseFloat(bs.marginBottom||0)-4;
+    const available=Math.max(1,Math.min(innerW,innerH*W/H));let limit=available;
+    if(cls==='ub-front'){
+     const sizes=(b._ubComponentSizes||[]).filter(n=>n>0).sort((a,b)=>a-b);
+     // Don't enlarge a small 2–6-position box into enormous buttons on a wide screen.
+     // Cap by the typical physical element size, without stretching relative positions.
+     if(sizes.length){const typical=sizes[Math.floor(sizes.length/2)];const maxTypical=Math.max(30,Math.min(65,window.innerWidth*.052));limit=Math.min(limit,maxTypical*W/typical);}
+     for(const [kind,values] of Object.entries(b._ubKindSizes||{})){
+      const sorted=values.sort((a,b)=>a-b),mid=sorted[Math.floor(sorted.length/2)];
+      const cap=kind==='relay'?Math.max(42,Math.min(112,window.innerWidth*.078)):Math.max(25,Math.min(65,window.innerWidth*.052));
+      if(mid>0)limit=Math.min(limit,cap*W/mid);
+     }
+     // A long thin fuse must not scale the entire block down to an unreadable
+     // 40-pixel icon. Relax the size cap when necessary to fit its label, but
+     // never exceed the overview viewport.
+     limit=Math.min(available,Math.max(limit,b._ubMinLabelWidth||0));
+    }
+    b.style.setProperty('--ub-fit',Math.floor(limit)+'px');
+   };b._ubFit=fit;fit();
+   if(typeof ResizeObserver==='function'){unifiedBoardObserver=new ResizeObserver(()=>{fit();unifiedQueueLabelFit(cells)});unifiedBoardObserver.observe(cells);}
+  }
+  return b;
+ };
  const listGroup=(group,pins,note)=>{const box=addEl(cells,'section','');box.className='ub-separate';addEl(box,'b',group);textNote(note,box);const line=addEl(box,'div','');line.className='ub-number-list';for(const pin of pins)mkAddress(group,pin,line);};
  if(type==='block'&&side==='front'){
-  const shown=new Set();
+  const shown=new Set(),variants=new Map();
   if(front&&front.width>0&&front.height>0&&front.items?.length){
-   const b=board(front.width,front.height,'ub-front');
-   for(const f of front.items){if(!item.groups.Защита?.[f.id]||![f.x,f.y,f.w,f.h].every(Number.isFinite)||f.w<=0||f.h<=0)continue;const control=mkAddress('Защита',f.id,b,{kind:f.kind||(/^K/i.test(f.id)?'relay':'fuse')});place(control,f.x,f.y,f.w,f.h,front.width,front.height);shown.add(String(f.id));}
-   if(front.note)textNote(front.note);
+   const rotate=!!(!entry||entry.legacy)&&front.height>front.width&&matchMedia('(orientation: landscape)').matches;
+   const geom=unifiedFrontGeometry(front,rotate),b=board(geom.width,geom.height,'ub-front');
+   b._ubComponentSizes=geom.items.map(f=>Math.min(f.w,f.h));
+   b._ubMinLabelWidth=Math.max(0,...geom.items.map(f=>Math.max(14*geom.width/f.w,13*geom.width/f.h)));
+   b._ubKindSizes={};for(const f of geom.items){const kind=f.kind||(/^[KR]/i.test(f.id)?'relay':'fuse');(b._ubKindSizes[kind]||=[]).push(kind==='relay'?Math.max(f.w,f.h):Math.min(f.w,f.h))}b._ubFit?.();
+   for(const f of geom.items){
+    const raw=String(f.id),data=item.groups.Защита||{};
+    const id=Object.prototype.hasOwnProperty.call(data,raw)?raw:Object.prototype.hasOwnProperty.call(data,raw+'*')?raw+'*':raw;
+    if(shown.has(id))continue;
+    const control=mkAddress('Защита',id,b,{kind:f.kind||(/^[KR]/i.test(id)?'relay':'fuse')});
+    const gap=Math.min(f.w,f.h)*.025;place(control,f.x+gap,f.y+gap,f.w-2*gap,f.h-2*gap,geom.width,geom.height);shown.add(id);
+    if(data[id+'*']){variants.set(id+'*',control);shown.add(id+'*');control.dataset.alternateAddress=unifiedAddress('Защита',id+'*');}
+   }
+   if(front.note||geom.turned)textNote([front.note,geom.turned?'Поворот рисунка на 90° для обзора.':''].filter(Boolean).join(' · '));
   }
   const rest=[...(dataRows.get('Защита')||[])].filter(x=>!shown.has(x));
-  if(rest.length)listGroup('Защита',rest,'Список элементов: фактическое расположение не подтверждено.');
+  if(rest.length)listGroup('Защита',rest,shown.size?'Только элементы без подтверждённого места на рисунке.':'Расположение элементов не подтверждено; показаны известные назначения.');
   if(!shown.size&&!rest.length)textNote('Предохранители и реле не подтверждены.');
+  // A starred alternate rating is not a second socket. Open the same physical cell,
+  // while keeping the original alternate data accessible by search and detail.
+  for(const [alias,control] of variants)nodeMap.set(unifiedAddress('Защита',alias),[control]);
  }else{
   const source=rear?.connectors||[],drawn=new Map();
+  // Preserve the two existing GAZelle NEXT wire-side holder drawings and the
+  // power-block stud diagram in the same rear view (no third legacy screen).
+  // Holder positions are the mirrored front; actual internal terminal positions
+  // are not asserted. Their wire assignments are listed and selectable below.
+  const legacyBoard=type==='block'&&(item.gazRear||item.terminalDiagram);
+  if(legacyBoard&&item.groups[legacyBoard.section]){
+   const group=legacyBoard.section,records=item.groups[group];
+   const raw={width:legacyBoard.w,height:legacyBoard.h,items:Object.entries(legacyBoard.boxes).map(([id,[x,y,w,h]])=>({id,x,y,w,h,kind:/^[KR]/i.test(id)?'relay':'fuse'}))};
+   const geom=unifiedFrontGeometry(raw,false),b=board(geom.width,geom.height,'ub-front ub-wire-board');
+   b._ubComponentSizes=geom.items.filter(f=>records[f.id]).map(f=>Math.min(f.w,f.h));
+   b._ubMinLabelWidth=Math.max(0,...geom.items.filter(f=>records[f.id]).map(f=>Math.max(14*geom.width/f.w,13*geom.width/f.h)));b._ubFit?.();
+   const pins=new Set();
+   for(const f of geom.items){
+    const gap=Math.min(f.w,f.h)*.025;
+    if(records[f.id]){
+     const control=mkAddress(group,f.id,b,{kind:f.kind});place(control,f.x+gap,f.y+gap,f.w-2*gap,f.h-2*gap,geom.width,geom.height);pins.add(f.id);
+    }else if(item.terminalDiagram){
+     const ref=addEl(b,'span',f.id);ref.className='ub-board-reference';place(ref,f.x+gap,f.y+gap,f.w-2*gap,f.h-2*gap,geom.width,geom.height);
+    }
+   }
+   drawn.set(group,pins);
+   textNote(item.gazRear?'Сторона проводов: расположение держателей зеркально лицевой стороне; места отдельных клемм внутри держателей не подтверждены.':'Клеммы под крышкой со стороны плавких вставок; на задней стороне корпуса расположение не подтверждено.');
+  }
   const positioned=c=>!c.numberOnly&&c.kind!=='wires'&&Number(rear.width)>0&&Number(rear.height)>0&&[c.x,c.y,c.w,c.h].every(Number.isFinite)&&c.w>0&&c.h>0;
   const known=source.filter(positioned);
   const canvas=known.length?board(rear.width,rear.height,'ub-rear'):null;
@@ -317,8 +425,9 @@ function unifiedDraw(name,selected){
   };
   if(canvas){for(const c of known)housing(c,canvas,true);if(known.some(c=>!c.shape||c.shape==='custom'||c.shapeUnconfirmed))textNote('Колодки со знаком ? — силуэт не подтверждён; показаны позиции выводов.');}
   for(const c of source.filter(c=>!positioned(c))){
+   if(drawn.has(c.group)){const rest=[...(dataRows.get(c.group)||[])].filter(pin=>!drawn.get(c.group).has(pin));if(!rest.length)continue;}
    if(!c.numberOnly&&c.kind!=='wires'&&unifiedCavities(c).length)housing(c,cells,false);
-   else{const pins=[...new Set([...unifiedCavities(c),...(dataRows.get(c.group)||[])])];listGroup(c.group,pins,c.kind==='wires'?'Отдельные провода/клеммы — не разъём.':'Номерной список: форма и расположение не подтверждены.');drawn.set(c.group,new Set(pins));}
+   else{const pins=[...new Set([...unifiedCavities(c),...(dataRows.get(c.group)||[])])].filter(pin=>!drawn.get(c.group)?.has(pin));listGroup(c.group,pins,c.kind==='wires'?'Отдельные провода/клеммы — не разъём.':'Номерной список: форма и расположение не подтверждены.');drawn.set(c.group,new Set([...(drawn.get(c.group)||[]),...pins]));}
   }
   for(const [group,pins] of dataRows){if(group==='Защита')continue;const rest=[...pins].filter(pin=>!drawn.get(group)?.has(pin));if(rest.length)listGroup(group,rest,'Дополнительные номера: расположение не подтверждено.');}
   if(!cells.children.length)textNote('Оборотная сторона: сведения о выводах/разъёмах не подтверждены.');
@@ -330,6 +439,6 @@ function unifiedDraw(name,selected){
  $('#reset').hidden=false;$('#reset').onclick=()=>drawBook(side==='front'?'Защита':part||'__rear__',null);
  if(selected!==null&&selected!==undefined){const addr=unifiedAddress(unifiedGroup(item,name||part),selected);if(nodeMap.has(addr))choose(addr);else addEl(detail,'div','Контакт не подтверждён для этой стороны.');}
  else addEl(detail,'div','Выбери контакт или элемент');
- unifiedObserveLabels(cells);
+ cells.scrollTop=0;cells.scrollLeft=0;unifiedObserveLabels(cells);
  return true;
 }
