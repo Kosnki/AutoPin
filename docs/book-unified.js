@@ -34,6 +34,31 @@ function unifiedObserveLabels(cells){
  }
 }
 
+
+// Use the closest real cavity in the same row/column for irregular housings.
+// Interleaved rows of unequal lengths can share nearly identical y coordinates;
+// treating every global coordinate as a pitch makes those buttons collapse.
+function unifiedPointPitch(c,coords,axis,pos){
+ const grid=axis===1?Math.max(1,...(c.rows||[]).map(r=>r.length)):c.rows?.length||0;
+ if(axis===1&&grid>1||axis===2&&grid)return 100/grid;
+ const ortho=3-axis;
+ const columns=axis===1?coords.map(q=>Math.abs(q[1]-pos[1])).filter(d=>d>=2):[];
+ const edge=Math.max(7,2*Math.min(pos[axis],100-pos[axis]));
+ const cap=v=>Math.min(v,columns.length?Math.min(...columns):100,edge);
+ const local=coords.map(q=>[Math.abs(q[axis]-pos[axis]),Math.abs(q[ortho]-pos[ortho])])
+  .filter(([along,across])=>along>.1&&((across<=.75)||(along>=2&&across<=4))).map(q=>q[0]);
+ if(local.length)return cap(Math.min(...local));
+ const aligned=[];
+ for(let i=0;i<coords.length;i++)for(let j=i+1;j<coords.length;j++){
+  const along=Math.abs(coords[i][axis]-coords[j][axis]),across=Math.abs(coords[i][ortho]-coords[j][ortho]);
+  if(along>.1&&across<=.75)aligned.push(along);
+ }
+ if(aligned.length)return cap(Math.min(...aligned));
+ const vals=[...new Set(coords.map(q=>q[axis]))].sort((a,b)=>a-b);
+ const steps=vals.slice(1).map((v,i)=>v-vals[i]).filter(x=>x>=2);
+ return cap(steps.length?Math.min(...steps):100);
+}
+
 const bookUnknown='Назначение контакта не подтверждено';
 function installUnifiedBooks(entries){
  const targets={block:families,panel:instrumentPanels};
@@ -189,7 +214,11 @@ function unifiedDraw(name,selected){
   b.dataset.address=addr;b.dataset.key=id;b.dataset.group=group;b.setAttribute('aria-pressed','false');
   b.setAttribute('aria-label',group+' / '+id+' · '+(record?.[1]||bookUnknown));
   b.title=record?.[1]||bookUnknown;
-  if(!known)b.classList.add('ub-unconfirmed');
+  const role=String(record?.[1]||'').trim();
+  const unused=/^(?:не используется|не установлен(?:а|о)?(?:\s|$)|не задействован(?:а|о)?(?:\s|$)|не назначен(?:а|о)?(?:\s|$)|резерв(?:ный)?(?:\s|$|[.,(])|пусто(?:\s|$)|not (?:occupied|used)\b)/i.test(role);
+  const uncertain=/^(?:не подтвержд[её]н(?:а|о)?(?:\s|$)|назначение не установлено|неизвестно(?:\s|$)|не определено(?:\s|$))/i.test(role);
+  if(!known||uncertain)b.classList.add('ub-unconfirmed');
+  else if(unused)b.classList.add('ub-empty');
   if(record?.[0]&&group==='Защита'){
    addEl(b,'small',record[0]+(/^\d+(?:[.,]\d+)?$/.test(record[0])?' А':''));
    const code=String(record[0]).replace(',','.');const amps={'5':'#d7ad84','7.5':'#db9565','10':'#ff797b','15':'#7abaff','20':'#ffda79','30':'#7ce4ae'};if(amps[code])b.style.setProperty('--ub-amp',amps[code]);
@@ -236,7 +265,7 @@ function unifiedDraw(name,selected){
   const positioned=c=>!c.numberOnly&&c.kind!=='wires'&&Number(rear.width)>0&&Number(rear.height)>0&&[c.x,c.y,c.w,c.h].every(Number.isFinite)&&c.w>0&&c.h>0;
   const known=source.filter(positioned);
   const canvas=known.length?board(rear.width,rear.height,'ub-rear'):null;
-  if(type==='panel'&&canvas){
+  if(canvas&&(type==='panel'||known.some(c=>c.points?.length))){
    // If a narrow display cannot physically contain readable glyphs at fit-to-screen
    // scale, keep the drawing's true proportions and allow canvas scrolling instead.
    const minWidth=()=>{
@@ -245,9 +274,8 @@ function unifiedDraw(name,selected){
     let minimum=0;
     for(const c of known){
      const cols=Math.max(1,...(c.rows||[]).map(r=>r.length)),rows=Math.max(1,c.rows?.length||0);
-     const pts=c.points?.filter(p=>p[0]!==null),coords=axis=>[...new Set((pts||[]).map(p=>p[axis]))].sort((a,b)=>a-b);
-     const step=vals=>vals.length<2?100:Math.min(...vals.slice(1).map((v,i)=>v-vals[i]));
-     const dx=pts?.length?(cols>1?100/cols:step(coords(1))):100/cols,dy=pts?.length?(c.rows?.length?100/rows:step(coords(2))):100/rows;
+     const pts=c.points?.filter(p=>p[0]!==null);
+     const dx=pts?.length?Math.min(...pts.map(pt=>unifiedPointPitch(c,pts,1,pt))):100/cols,dy=pts?.length?Math.min(...pts.map(pt=>unifiedPointPitch(c,pts,2,pt))):100/rows;
      const longest=Math.max(1,...unifiedCavities(c).map(n=>n.length));
      const minCellW=Math.max(13,Math.min(28,longest*5.25+3));
      const extraW=(c.shape==='bevel-left'||c.shape==='bevel-right')?1/.88:1;
@@ -272,11 +300,12 @@ function unifiedDraw(name,selected){
    if(c.points){
     pinLayer.classList.add('ub-points');
     const coords=c.points.filter(([id,x,y])=>id!==null&&Number.isFinite(x)&&Number.isFinite(y));
-    const distinct=(axis)=>[...new Set(coords.map(p=>p[axis]))].sort((a,b)=>a-b);
-    const step=(values)=>values.length<2?100:Math.min(...values.slice(1).map((v,i)=>v-values[i]).filter(x=>x>0));
-    const columnCount=Math.max(1,...(c.rows||[]).map(r=>r.length)),rowCount=c.rows?.length||0;
-    for(const [id,x,y] of coords){const b=mkAddress(c.group,id,pinLayer);b.style.left=x+'%';b.style.top=y+'%';
-     const horizontal=columnCount>1?100/columnCount:step(distinct(1)),vertical=rowCount?100/rowCount:step(distinct(2));
+    if(!absolute&&coords.length){
+     const dx=Math.min(...coords.map(pt=>unifiedPointPitch(c,coords,1,pt))),dy=Math.min(...coords.map(pt=>unifiedPointPitch(c,coords,2,pt)));
+     pinLayer.style.minWidth=Math.ceil(16*100/dx)+'px';pinLayer.style.minHeight=Math.ceil(15*100/dy)+'px';
+    }
+    for(const pt of coords){const [id,x,y]=pt;const b=mkAddress(c.group,id,pinLayer);b.style.left=x+'%';b.style.top=y+'%';
+     const horizontal=unifiedPointPitch(c,coords,1,pt),vertical=unifiedPointPitch(c,coords,2,pt);
      b.style.width=Math.min(horizontal*.9,90)+'%';b.style.height=Math.min(vertical*.9,90)+'%';
     }
    }else if(c.rows?.length){
