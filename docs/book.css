@@ -66,3 +66,7 @@
  gap:clamp(2px,.32vw,5px);padding:clamp(5px,.75vw,10px)
 }
 #cells .instrument-housing.many-pins button{font-size:clamp(9px,1.25vw,16px)}
+
+/* Explicit clear action works on desktop and Android irrespective of browser search-input widgets. */
+#panel .picker-search-clear{flex:0 0 auto;padding:.42em .65em;line-height:1;font-size:1.25em;color:var(--mint);}
+#panel .picker-search-clear[hidden],#panel .picker-no-results[hidden],#panel #list [data-picker-search][hidden]{display:none!important;}

@@ -26,6 +26,64 @@ function emptyCarList(){
  addEl(list,'p',noCarData).className='car-empty'
  addEl(list,'button','Обратная связь',feedback11)
 }
+// The model picker shares an input with the ECU/pin menus, so make its mode explicit.
+// This also prevents a model/part search from being interpreted as an ECU id.
+let pickerSearchMode='';
+const pickerMakeAliases={
+ 'BMW':'БМВ Bayerische Motoren Werke','ВАЗ':'VAZ АвтоВАЗ Жигули','Lada':'Лада АвтоВАЗ',
+ 'ГАЗ':'GAZ Горьковский автозавод','УАЗ':'UAZ Ульяновский автозавод','КамАЗ':'KamAZ Камаз',
+ 'ПАЗ':'PAZ Павловский автобус','Урал':'Ural','ИЖ':'IZH Ижмаш','СеАЗ':'SeAZ Серпуховский',
+ 'Москвич':'Moskvich AZLK АЗЛК','Sollers':'Соллерс Солерс','Datsun':'Датсун',
+ 'Mercedes-Benz':'Мерседес Mercedes','Volkswagen':'Фольксваген VW','Skoda':'Шкода Škoda',
+ 'Ford':'Форд','Chevrolet':'Шевроле','Hyundai':'Хёндай Хендай','Kia':'Киа','Jeep':'Джип',
+ 'Opel':'Опель','Toyota':'Тойота','Nissan':'Ниссан','Subaru':'Субару','Daewoo':'Дэу Деу',
+ 'Ravon':'Равон','Mitsubishi':'Мицубиси Митсубиси','Honda':'Хонда','Haval':'Хавал','Mazda':'Мазда',
+ 'Audi':'Ауди','Suzuki':'Сузуки','Chery':'Чери Черри','Geely':'Джили','Lexus':'Лексус',
+ 'Renault':'Рено','Volvo':'Вольво','Peugeot':'Пежо','Citroen':'Ситроен Ситроэн','Lifan':'Лифан',
+ 'Belgee':'Белджи Белги','Omoda':'Омода','Jetta':'Джетта','SEAT':'Сеат','Iveco':'Ивеко',
+ 'Fuso':'Фусо','JAC':'Джак','Fiat':'Фиат','Isuzu':'Исузу','Foton':'Фотон'
+};
+const pickerModelAliases=[
+ [/Patriot|Патриот/i,'Patriot Патриот'],[/Pickup|Пикап/i,'Pickup Пикап'],[/Hunter|Хантер/i,'Hunter Хантер'],[/Profi|Профи/i,'Profi Профи'],[/Simbir|Симбир/i,'Simbir Симбир'],[/Буханка|Buhanka|Bukhanka|(?:^|\D)452(?:\D|$)/i,'Буханка Buhanka Bukhanka УАЗ452'],
+ [/Niva|Нива/i,'Niva Нива'],[/Travel|Тревел/i,'Travel Тревел'],[/Legend|Легенд/i,'Legend Легенд'],[/Granta|Гранта/i,'Granta Гранта'],[/Kalina|Калина/i,'Kalina Калина'],[/Priora|Приора/i,'Priora Приора'],[/Vesta|Веста/i,'Vesta Веста'],[/Largus|Ларгус/i,'Largus Ларгус'],[/Iskra|Искра/i,'Iskra Искра'],[/Aura|Аура/i,'Aura Аура'],[/XRAY|Иксрей|Хрей/i,'XRAY Иксрей Хрей'],[/Samara|Самара/i,'Samara Самара'],[/Ока|Oka/i,'Ока Oka'],
+ [/Газель|Gazelle|Gazel/i,'Газель ГАЗель Gazelle Gazel'],[/Соболь|Sobol/i,'Соболь Sobol'],[/Валдай|Valdai/i,'Валдай Valdai'],[/Волга|Volga/i,'Волга Volga'],[/Бизнес|Business/i,'Бизнес Business'],[/Next|Некст/i,'Next Некст'],[/Компас|Compass/i,'Компас Compass'],[/Вектор|Vector/i,'Вектор Vector'],
+ [/Compact|Компакт/i,'Compact Компакт'],[/Touring|Туринг/i,'Touring Туринг'],[/Coupe|Купе/i,'Coupe Купе'],[/Roadster|Родстер/i,'Roadster Родстер']
+];
+function pickerNormalize(value){return String(value??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]/g,'')}
+function pickerCodeNormalize(value){return pickerNormalize(value).replace(/[авекмнорстухфгз]/g,ch=>({а:'a',в:'b',е:'e',к:'k',м:'m',н:'h',о:'o',р:'p',с:'c',т:'t',у:'y',х:'x',ф:'f',г:'g',з:'z'}[ch]||ch))}
+function pickerAliasText(value){return pickerModelAliases.filter(([pattern])=>pattern.test(value)).map(([,aliases])=>aliases).join(' ')+(typeof expandedModelAliases==='function'?' '+expandedModelAliases(value):'')}
+function pickerMakeText(make){return [make,pickerMakeAliases[make]||''].join(' ')}
+function pickerBookText(item,tab){
+ const entry=unifiedBooks.get(item),make=bookMake(item),legacy=entry?.legacyMake;
+ const combinations=[make,...(pickerMakeAliases[make]||'').split(/\s+/).filter(Boolean)].map(alias=>alias+' '+item.name);
+ return [...combinations,pickerMakeText(make),legacy?pickerMakeText(legacy):'',item.name,item.version,entry?.partNumber,item.partNumber,item.kind,tab===1?'Монтажный блок Предохранители Реле':'Приборная панель Комбинация приборов Щиток приборов',pickerAliasText(item.name+' '+item.version)].filter(Boolean).join(' ');
+}
+function pickerMatch(text,query){
+ const key=pickerNormalize(text),codes=pickerCodeNormalize(text);
+ return query.trim().split(/\s+/).filter(Boolean).every(token=>{
+  const term=pickerNormalize(token);if(!term)return true;
+  if(/^[eеfфgг]\d{2}$/i.test(token)&&/(?:BMW|БМВ)/i.test(text))return (text.match(/(?:^|[^a-zа-я0-9])([eеfфgг]\d{2})(?!\d)/gi)||[]).some(body=>pickerCodeNormalize(body)===pickerCodeNormalize(token));
+  return key.includes(term)||(/\d/.test(token)&&codes.includes(pickerCodeNormalize(token)));
+ });
+}
+let pickerClearControl=null;
+function updatePickerSearchControl(){
+ if(!pickerClearControl){
+  pickerClearControl=document.createElement('button');pickerClearControl.type='button';pickerClearControl.textContent='×';pickerClearControl.className='picker-search-clear';pickerClearControl.setAttribute('aria-label','Очистить поиск');pickerClearControl.title='Очистить поиск';pickerClearControl.onclick=()=>{search.value='';filterList();search.focus()};search.after(pickerClearControl);
+ }
+ pickerClearControl.hidden=search.hidden||!panel.classList.contains('picker')||!['makes','books'].includes(pickerSearchMode)||!search.value;
+}
+function configurePickerSearch(mode,placeholder){
+ pickerSearchMode=mode;search.hidden=false;search.placeholder=placeholder;updatePickerSearchControl();
+}
+function filterPickerRows(){
+ const rows=[...list.children].filter(row=>row.dataset.pickerSearch!==undefined),query=search.value;
+ let hits=0;for(const row of rows){row.hidden=!pickerMatch(row.dataset.pickerSearch,query);if(!row.hidden)hits++}
+ let empty=list.querySelector('.picker-no-results');
+ if(rows.length&&!hits){if(!empty){empty=addEl(list,'p','Совпадений нет. Измените запрос или выберите другую марку.');empty.className='picker-no-results car-empty';empty.setAttribute('role','status')}empty.hidden=false}
+ else if(empty)empty.hidden=true;
+ updatePickerSearchControl();list.scrollTop=0;
+}
 function models(tab=category,make=selectedMake,pickMake=false){
  saveList()
  const makes=$('#makes'),tabs=$('#tabs')
@@ -33,7 +91,7 @@ function models(tab=category,make=selectedMake,pickMake=false){
  tabs.replaceChildren()
  list.replaceChildren()
  panel.hidden=false;panel.classList.add('picker')
- search.blur();search.value='';search.hidden=true
+ search.blur();search.value='';search.hidden=true;pickerSearchMode='';updatePickerSearchControl()
  $('#heading').textContent='Выбор схемы'
  const car=tab!==2&&tab!==3
  if(make&&make!==selectedMake)rememberMake(make)
@@ -41,13 +99,14 @@ function models(tab=category,make=selectedMake,pickMake=false){
  addEl(tabs,'button','Прочее',()=>models(2)).setAttribute('aria-pressed',tab===2)
  addEl(tabs,'button','Избранное',()=>models(3)).setAttribute('aria-pressed',tab===3)
  if(car&&(pickMake||!selectedMake)){
-  for(const name of carMakes())addEl(list,'button',name,()=>models(0,name))
+  configurePickerSearch('makes','Поиск марки автомобиля')
+  for(const name of carMakes()){const b=addEl(list,'button',name,()=>models(car?tab:0,name));b.dataset.pickerSearch=pickerMakeText(name)}
   return restoreList('makes')
  }
  if(car)for(const [id,title] of carSections)
   addEl(makes,'button',title,()=>models(id,selectedMake)).setAttribute('aria-pressed',id===tab)
  if(!tab){
-  ecuModels(selectedMake)
+  pickerSearchMode='ecu';ecuModels(selectedMake)
   if(!list.children.length)emptyCarList()
   return restoreList('models0'+selectedMake)
  }
@@ -55,6 +114,7 @@ function models(tab=category,make=selectedMake,pickMake=false){
   showFavorites()
   return restoreList('favorites')
  }
+ if(car&&(tab===1||tab===instrumentCategory))configurePickerSearch('books','Модель, марка, вариант, номер детали')
  let items=shelf[tab].map((item,i)=>[item,i])
  if(tab===1){const [spec]=items.splice(specIndex,1);items.splice(4,0,spec)}
  if(car)items=items.filter(([item])=>bookMake(item)===selectedMake||unifiedBooks.get(item)?.legacyMake===selectedMake)
@@ -70,7 +130,7 @@ function models(tab=category,make=selectedMake,pickMake=false){
   const caption=entry?.partNumber||item.kind||(samaraPins.has(item)?'↻ Оборот · '+Object.keys(samaraPins.get(item)).length+' позиций · цвета проводов':backs.has(item)?'↻ Оборот · связи с выводами':Object.keys(item.groups).length>1?'Защита и часть выводов колодок':'Без выводов колодок')
   const rearStatus=tab===1&&entry?(Object.keys(item.groups).some(g=>g!=='Защита'&&Object.keys(item.groups[g]||{}).length)?' · Оборот: есть назначения':' · Оборот: не подтверждён'):''
   addEl(b,'small',caption+rearStatus)
-  favoriteRow(b,bookFavoriteKey(tab,item))
+  const row=favoriteRow(b,bookFavoriteKey(tab,item));if(pickerSearchMode==='books')row.dataset.pickerSearch=pickerBookText(item,tab)
  })
  if(tab===2)list.prepend(list.children[misc.indexOf(adapter9)])
  if(car&&!items.length)emptyCarList()
