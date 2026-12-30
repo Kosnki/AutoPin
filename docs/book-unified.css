@@ -134,3 +134,11 @@
  border:1px solid #576774;border-radius:.2em;color:#aab8c6;background:#24313e;
  font-size:clamp(7px,1vw,14px);white-space:nowrap;pointer-events:none;box-sizing:border-box;
 }
+
+/* Always visible below the front view: no rear assignments or geometry available. */
+#grid .ub-rear-missing{
+ flex:none;min-width:0;margin:.12em .2em .22em;padding:.35em .45em;
+ color:var(--gold,#ffbd72);font-size:clamp(11px,1.15vw,18px);
+ line-height:1.2;text-align:center;overflow-wrap:anywhere;
+}
+@media (orientation:portrait){#grid .ub-rear-missing{font-size:clamp(11px,3vw,15px);}}

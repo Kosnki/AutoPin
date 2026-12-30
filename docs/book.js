@@ -41,7 +41,7 @@ const pickerMakeAliases={
  'Audi':'Ауди','Suzuki':'Сузуки','Chery':'Чери Черри','Geely':'Джили','Lexus':'Лексус',
  'Renault':'Рено','Volvo':'Вольво','Peugeot':'Пежо','Citroen':'Ситроен Ситроэн','Lifan':'Лифан',
  'Belgee':'Белджи Белги','Omoda':'Омода','Jetta':'Джетта','SEAT':'Сеат','Iveco':'Ивеко',
- 'Fuso':'Фусо','JAC':'Джак','Fiat':'Фиат','Isuzu':'Исузу','Foton':'Фотон'
+ 'Fuso':'Фусо','JAC':'Джак','Fiat':'Фиат','Isuzu':'Исузу','Infiniti':'Инфинити','Foton':'Фотон'
 };
 const pickerModelAliases=[
  [/Patriot|Патриот/i,'Patriot Патриот'],[/Pickup|Пикап/i,'Pickup Пикап'],[/Hunter|Хантер/i,'Hunter Хантер'],[/Profi|Профи/i,'Profi Профи'],[/Simbir|Симбир/i,'Simbir Симбир'],[/Буханка|Buhanka|Bukhanka|(?:^|\D)452(?:\D|$)/i,'Буханка Buhanka Bukhanka УАЗ452'],
