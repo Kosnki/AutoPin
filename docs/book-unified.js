@@ -288,7 +288,7 @@ function unifiedDraw(name,selected){
   }else if(type==='block')textNote('Связь с другой стороной не подтверждена.',detail);
   const fav=unifiedButton(detail,'',()=>{const key=bookFavoriteKey(category,item,group,id);if(favoriteKeys.has(key))favoriteKeys.delete(key);else favoriteKeys.add(key);try{localStorage.setItem(favoritesStorageKey,JSON.stringify([...favoriteKeys]))}catch(e){}updateFav();},'ub-fav');
   function updateFav(){const marked=favoriteKeys.has(bookFavoriteKey(category,item,group,id));fav.textContent=marked?'★ В избранном':'☆ В избранное';fav.setAttribute('aria-pressed',String(marked));}updateFav();
-  detail.scrollTop=0;$('#badge').textContent=group==='Защита'?id:group+' / '+id;$('#info').textContent=rec[1];
+  detail.scrollTop=0;$('#badge').textContent=group==='Защита'?id:group+' / '+id;$('#info').textContent=rec[1];for(const b of cells.querySelectorAll('.ub-front'))b._ubFit?.();unifiedFitLabels(cells);
  }
  const place=(el,x,y,w,h,W,H)=>{Object.assign(el.style,{left:100*x/W+'%',top:100*y/H+'%',width:100*w/W+'%',height:100*h/H+'%'});};
  const board=(W,H,cls)=>{
@@ -441,6 +441,6 @@ function unifiedDraw(name,selected){
  $('#reset').hidden=false;$('#reset').onclick=()=>drawBook(side==='front'?'Защита':part||'__rear__',null);
  if(selected!==null&&selected!==undefined){const addr=unifiedAddress(unifiedGroup(item,name||part),selected);if(nodeMap.has(addr))choose(addr);else addEl(detail,'div','Контакт не подтверждён для этой стороны.');}
  else addEl(detail,'div','Выбери контакт или элемент');
- cells.scrollTop=0;cells.scrollLeft=0;unifiedObserveLabels(cells);
+ for(const b of cells.querySelectorAll('.ub-front'))b._ubFit?.();cells.scrollTop=0;cells.scrollLeft=0;unifiedObserveLabels(cells);
  return true;
 }
